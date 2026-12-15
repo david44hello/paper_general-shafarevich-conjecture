@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "GeneralShafarevich",
+  "theorem_names": [
+    "GeneralShafarevich.thm5_nonnormal_plane_cubic_counterexample",
+    "GeneralShafarevich.sec5_1_newton_power_sum_trace_engine",
+    "GeneralShafarevich.sec5_2_cross_product_interpolation_and_descent",
+    "GeneralShafarevich.sec6_2_macaulay_griffiths_infinitesimal_torelli",
+    "GeneralShafarevich.sec3_stacky_vojta_cancellation_and_wild_ramification",
+    "GeneralShafarevich.sec5_3_torus_nonruled_and_picard_twist_engine",
+    "GeneralShafarevich.thm1_canonically_polarized_shafarevich",
+    "GeneralShafarevich.thm2_polarized_minimal_models_shafarevich",
+    "GeneralShafarevich.thm3_complete_intersections_period_maps_and_heights",
+    "GeneralShafarevich.thm4_foundational_mechanisms_and_prop53"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

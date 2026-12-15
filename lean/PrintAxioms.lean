@@ -1,0 +1,15 @@
+/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
+module
+
+public import GeneralShafarevich
+
+#print axioms GeneralShafarevich.thm5_nonnormal_plane_cubic_counterexample
+#print axioms GeneralShafarevich.sec5_1_newton_power_sum_trace_engine
+#print axioms GeneralShafarevich.sec5_2_cross_product_interpolation_and_descent
+#print axioms GeneralShafarevich.sec6_2_macaulay_griffiths_infinitesimal_torelli
+#print axioms GeneralShafarevich.sec3_stacky_vojta_cancellation_and_wild_ramification
+#print axioms GeneralShafarevich.sec5_3_torus_nonruled_and_picard_twist_engine
+#print axioms GeneralShafarevich.thm1_canonically_polarized_shafarevich
+#print axioms GeneralShafarevich.thm2_polarized_minimal_models_shafarevich
+#print axioms GeneralShafarevich.thm3_complete_intersections_period_maps_and_heights
+#print axioms GeneralShafarevich.thm4_foundational_mechanisms_and_prop53

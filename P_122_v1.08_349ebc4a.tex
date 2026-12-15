@@ -1,0 +1,1444 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{placeins,needspace}
+\renewcommand{\floatpagefraction}{0.65}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\usepackage{xurl}
+
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{6pt plus 2pt minus 1pt}{-0.5em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\hypersetup{
+  pdftitle={Shafarevich's Conjecture Holds for Canonically Polarized Varieties, Calabi-Yau Manifolds, and Non-Quadric Complete Intersections},
+  pdfauthor={Dave Goel}
+}
+
+\definecolor{ruledPrior}{RGB}{240,178,174}
+\definecolor{ruledNow}{RGB}{198,42,42}
+\definecolor{unknownG}{RGB}{236,238,242}
+\definecolor{provedPrior}{RGB}{156,198,166}
+\definecolor{provedNow}{RGB}{26,134,68}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Proj}{Proj}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Br}{Br}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Isom}{Isom}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Disc}{Disc}
+\DeclareMathOperator{\Fitt}{Fitt}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Supp}{Supp}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\Pol}{Pol}
+
+\title[Shafarevich's Conjecture for Calabi--Yau Manifolds and Complete Intersections]{Shafarevich's Conjecture Holds for Canonically Polarized Varieties, Calabi--Yau Manifolds, and Non-Quadric Complete Intersections}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G35, 14D23; Secondary 14G05, 14J10, 14J32, 14J29, 32G20}
+\keywords{Shafarevich conjecture, canonically polarized varieties, Calabi--Yau manifolds, complete intersections, Deligne--Mumford stacks, truncated Vojta inequality, Viehweg hyperbolicity}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 13, 2026. This version: December 15, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the arithmetic General Shafarevich Conjecture over every finitely generated characteristic-zero integral domain across four general classes: smooth canonically polarized models of fixed Hilbert polynomial (or bounded canonical volume), smooth polarized good minimal models of fixed Hilbert polynomial with discrete Picard scheme and no infinitesimal automorphisms (including all strict Calabi--Yau and hyperk\"ahler manifolds), every smooth non-quadric complete intersection, and arbitrary separated finite-type algebraic stacks with Deligne--Mumford generic fiber and quasi-projective coarse moduli space carrying a polarized integral variation of Hodge structures with quasi-finite period map. Over bounded-degree number fields we establish linear-in-discriminant moduli height bounds, while an explicit plane-cubic family shows that normality and unramified automorphisms cannot both be omitted. Four main ingredients bypass the open Uniformizability Conjecture: stacky truncated Vojta, generic-inertia-free Viehweg hyperbolicity, single-curve persistence, and mixed-characteristic uniform embeddings. To the extent permitted by Lean~4 (Mathlib), selected algebraic, arithmetic, and conditional steps of these results are formalized in Lean~4.\footnotemark
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+\footnotetext{Lean~4 (v4.35.0, Mathlib) formalizes selected steps of the proofs, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Six unconditional results verify algebraic, arithmetic, and combinatorial arguments, including the plane-cubic calculations of Theorem~1.5 and the degree and graded-algebra argument used in Lemma~6.1. Four further results verify how scoped finiteness, height-aggregation, and uniformity conclusions in Theorems~1.1--1.4 and Proposition~5.3 follow from explicit typed hypotheses; the geometric constructions remain in the paper. Lean source (released simultaneously with this preprint): \url{https://github.com/david44hello/paper_general-shafarevich-conjecture}}
+
+At the 1962 International Congress of Mathematicians in Stockholm \cite{Sha63}, Igor Shafarevich proposed his arithmetic good-reduction finiteness conjecture. For any number field $K$, any finite set of places $S$ of $K$, and any genus $g \ge 2$, it predicts only finitely many $K$-isomorphism classes of smooth projective curves of genus $g$ over $K$ with good reduction outside $S$. (This arithmetic problem is distinct from the topological Shafarevich conjecture on holomorphic convexity of universal covers.) Faltings proved both the curve conjecture and its analogue for polarized abelian varieties in 1983 \cite{Fal83}. Subsequent work via specialization and Arakelov theory extended these theorems to arbitrary finitely generated characteristic-zero subrings.
+
+Extending Shafarevich's finiteness principle beyond curves, abelian varieties, and moduli spaces governed by Shimura varieties or Kuga--Satake constructions has remained a central problem of arithmetic algebraic geometry for over four decades. Earlier advances settled del Pezzo surfaces \cite{Sch85}, flag varieties \cite{JL15}, complete intersections of Hodge level at most one \cite{JL17a}, and sextic surfaces \cite{JL17b}. Further results covered polarized and unpolarized K3 surfaces, cubic fourfolds, and hyperk\"ahler varieties of fixed deformation type \cite{And96,She17,Tak20,FLTZ26}, hypersurfaces in abelian varieties \cite{LS25,JM22}, and varieties with globally generated cotangent bundle \cite{KM26}, alongside quantitative subexponential counts for Shimura and K3 spreads \cite{Goe26}. Lawrence and Venkatesh \cite{LV20} also established Zariski non-density for high-degree hypersurfaces via $p$-adic period maps. Yet the general conjecture remained open across four broad classes: smooth canonically polarized varieties of arbitrary dimension, polarized minimal models including strict Calabi--Yau manifolds (such as quintic threefolds) and arbitrary hyperk\"ahler manifolds, smooth hypersurfaces and complete intersections of arbitrary degree $d \ge 3$ and dimension $n \ge 1$ \cite[Conjecture~1.4]{JL17a}, and general Deligne--Mumford moduli stacks with quasi-finite period maps.
+
+In this paper we prove the arithmetic General Shafarevich Conjecture across all four classes over every finitely generated integral domain of characteristic zero. Over bounded-degree number fields, we also prove linear-in-discriminant coarse moduli height bounds. Finally, an explicit plane-cubic counterexample shows that the normality and unramified-diagonal hypotheses cannot both be omitted. Our main contribution bridges the scheme-level truncated Vojta inequality and strong Bombieri--Lang finiteness of \cite{OAI-V} to non-uniformizable moduli stacks via two independent tracks: a stacky Vojta, Viehweg hyperbolicity, and persistence pipeline (Sections~\ref{sec:vojta}--\ref{sec:mechanisms}) for Theorems~\ref{thm:can} and~\ref{thm:min}, and a neat level-$p$ period-map track (Section~\ref{sec:ci-period}) for Theorem~\ref{thm:ci-period}. Figure~\ref{fig:timeline} summarizes the 1962--2026 progression across six Deligne--Mumford regimes alongside the non-DM single-quadric boundary.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize, scale=0.93, transform shape]
+
+  \def\barH{1.06}
+  \def\yOne{2.94}
+  \def\yTwo{1.55}
+  \def\yThree{0.16}
+
+  \begin{scope}[shift={(0.20, 5.58)}]
+    \draw[fill=provedPrior, draw=black!55, thin] (0.00,-0.10) rectangle (0.28,0.10);
+    \node[anchor=west, font=\scriptsize] at (0.35,0.00) {Known prior (1962--2026)};
+    \draw[fill=provedNow, draw=black!75, thin] (5.40,-0.10) rectangle (5.68,0.10);
+    \node[anchor=west, font=\scriptsize] at (5.75,0.00) {\textbf{This paper} (all f.g.\ char-$0$ domains $A$)};
+  \end{scope}
+  \begin{scope}[shift={(0.20, 5.22)}]
+    \draw[fill=unknownG!75!white, draw=black!55, thin] (0.00,-0.10) rectangle (0.28,0.10);
+    \node[anchor=west, font=\scriptsize] at (0.35,0.00) {Open (\textbf{?})};
+    \fill[ruledPrior!60!white] (5.40,-0.10) rectangle (5.68,0.10);
+    \fill[pattern=north east lines, pattern color=ruledNow!42!white] (5.40,-0.10) rectangle (5.68,0.10);
+    \draw[black!55, thin] (5.40,-0.10) rectangle (5.68,0.10);
+    \node[anchor=west, font=\scriptsize] at (5.75,0.00) {Non-DM moduli (single quadrics, infinite $\Aut$)};
+  \end{scope}
+
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries] at (0.775,\yOne+\barH+0.10) {Curves ($g\!\ge\!2$)\\\& Abelian Var.};
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries] at (2.900,\yOne+\barH+0.10) {Shimura, K3,\\KS \& Special};
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries] at (5.175,\yOne+\barH+0.10) {Canonically\\Polarized};
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries] at (7.025,\yOne+\barH+0.10) {Good Minimal\\Models\\(CY, all HK)};
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries] at (8.875,\yOne+\barH+0.10) {Non-Quadric\\Complete Int.};
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries] at (10.725,\yOne+\barH+0.10) {Quasi-Finite\\Period Map};
+  \node[anchor=south, align=center, font=\fontsize{5.5}{6.4}\selectfont\bfseries, text=ruledNow!85!black] at (12.500,\yOne+\barH+0.10) {Quadrics\\$(2; n)$};
+
+  \fill[provedPrior]      (0.00,\yOne) rectangle (1.55,\yOne+\barH);
+  \fill[unknownG!75!white](1.55,\yOne) rectangle (11.65,\yOne+\barH);
+  \fill[ruledPrior!60!white] (11.65,\yOne) rectangle (13.35,\yOne+\barH);
+  \fill[pattern=north east lines, pattern color=ruledNow!35!white] (11.65,\yOne) rectangle (13.35,\yOne+\barH);
+  \draw[black!80] (0.00,\yOne) rectangle (13.35,\yOne+\barH);
+  \draw[black!55, thin] (1.55,\yOne) -- (1.55,\yOne+\barH);
+  \foreach \x in {4.25,6.10,7.95,9.80}{\draw[black!22, thin] (\x,\yOne) -- (\x,\yOne+\barH);}
+  \node[anchor=east, align=right, font=\scriptsize] at (-0.18,\yOne+0.53) {%
+    \textbf{1962--1983}\\
+    Shafarevich \cite{Sha63},\\
+    Faltings \cite{Fal83}%
+  };
+  \node[font=\fontsize{6.1}{7.1}\selectfont, align=center] at (0.775,\yOne+0.53) {Faltings\\(1983)};
+  \node[font=\scriptsize, text=black!82, align=center] at (6.600,\yOne+0.53) {\textbf{?} \; Higher-dimensional varieties and moduli stacks open};
+  \node[font=\fontsize{5.8}{6.8}\selectfont, align=center, text=black!85, fill=white, fill opacity=0.78, text opacity=1, inner sep=1.2pt] at (12.500,\yOne+0.53) {Non-DM\\($\infty\;\Aut$)};
+
+  \fill[provedPrior]      (0.00,\yTwo) rectangle (4.25,\yTwo+\barH);
+  \fill[unknownG!75!white](4.25,\yTwo) rectangle (11.65,\yTwo+\barH);
+  \fill[ruledPrior!60!white] (11.65,\yTwo) rectangle (13.35,\yTwo+\barH);
+  \fill[pattern=north east lines, pattern color=ruledNow!35!white] (11.65,\yTwo) rectangle (13.35,\yTwo+\barH);
+  \draw[black!80] (0.00,\yTwo) rectangle (13.35,\yTwo+\barH);
+  \draw[black!55, thin] (1.55,\yTwo) -- (1.55,\yTwo+\barH);
+  \foreach \x in {6.10,7.95,9.80}{\draw[black!22, thin] (\x,\yTwo) -- (\x,\yTwo+\barH);}
+  \node[anchor=east, align=right, font=\scriptsize] at (-0.18,\yTwo+0.53) {%
+    \textbf{1985--2026}\\
+    Shimura, KS, special\\
+    \cite{Sch85,And96,JL17a,FLTZ26,LS25}%
+  };
+  \node[font=\fontsize{6.1}{7.1}\selectfont, align=center] at (0.775,\yTwo+0.53) {Faltings\\(1983)};
+  \node[font=\fontsize{4.9}{5.7}\selectfont, align=center] at (2.900,\yTwo+0.53) {del Pezzo, K3,\\[-0.5pt]fixed-type HK,\\[-0.5pt]cubic 4-folds,\\[-0.5pt]Hodge $\le 1$, AV hyp.};
+  \node[font=\fontsize{6.1}{7.1}\selectfont, text=black!82, align=center] at (7.950,\yTwo+0.53) {%
+    \textbf{?} \; Four general regimes open\\[-0.5pt]
+    {\fontsize{5.4}{6.3}\selectfont ($\mathcal{M}_h$ behind Uniformizability Conj.~1.6 \cite{JSZ24};}\\[-0.5pt]
+    {\fontsize{5.4}{6.3}\selectfont general $d\ge 3$ \cite[Conj.~1.4]{JL17a})}%
+  };
+  \node[font=\fontsize{5.7}{6.7}\selectfont, align=center, text=black!85, fill=white, fill opacity=0.78, text opacity=1, inner sep=1.2pt] at (12.500,\yTwo+0.53) {Non-DM;\\flag \cite{JL15}};
+
+  \fill[provedPrior] (0.00,\yThree) rectangle (4.25,\yThree+\barH);
+  \fill[provedNow]   (4.25,\yThree) rectangle (11.65,\yThree+\barH);
+  \fill[ruledPrior!60!white] (11.65,\yThree) rectangle (13.35,\yThree+\barH);
+  \fill[pattern=north east lines, pattern color=ruledNow!35!white] (11.65,\yThree) rectangle (13.35,\yThree+\barH);
+  \draw[black!80] (0.00,\yThree) rectangle (13.35,\yThree+\barH);
+  \draw[black!55, thin] (1.55,\yThree) -- (1.55,\yThree+\barH);
+  \foreach \x in {6.10,7.95,9.80}{\draw[white!75!provedNow, thin] (\x,\yThree) -- (\x,\yThree+\barH);}
+  \node[anchor=east, align=right, font=\scriptsize] at (-0.18,\yThree+0.53) {%
+    \textbf{This paper}\\
+    Thms.~\ref{thm:can}--\ref{thm:ci-period}\\
+    All f.g.\ char-$0$ $A$%
+  };
+  \node[font=\fontsize{6.1}{7.1}\selectfont, align=center] at (0.775,\yThree+0.53) {Known\\(1983)};
+  \node[font=\fontsize{6.1}{7.1}\selectfont, align=center] at (2.900,\yThree+0.53) {Known\\(1985--2026)};
+  \node[font=\fontsize{6.0}{7.0}\selectfont\bfseries, text=white, align=center] at (5.175,\yThree+0.53) {Thm.~\ref{thm:can}};
+  \node[font=\fontsize{6.0}{7.0}\selectfont\bfseries, text=white, align=center] at (7.025,\yThree+0.53) {Thm.~\ref{thm:min}};
+  \node[font=\fontsize{6.0}{7.0}\selectfont\bfseries, text=white, align=center] at (8.875,\yThree+0.53) {Thm.~\ref{thm:ci-period}(i)};
+  \node[font=\fontsize{6.0}{7.0}\selectfont\bfseries, text=white, align=center] at (10.725,\yThree+0.53) {Thm.~\ref{thm:ci-period}(ii)};
+  \node[font=\fontsize{5.7}{6.7}\selectfont, align=center, text=black!85, fill=white, fill opacity=0.78, text opacity=1, inner sep=1.2pt] at (12.500,\yThree+0.53) {Non-DM;\\flag \cite{JL15}};
+
+  \draw[line width=1.3pt, black] (4.25,\yThree-0.10) -- (4.25,\yTwo+\barH+0.06);
+  \draw[line width=1.3pt, black] (11.65,\yThree-0.10) -- (11.65,\yOne+\barH+0.06);
+
+  \draw[thick, provedNow!85!black] (4.32,-0.04) -- (4.32,-0.16) -- (11.58,-0.16) -- (11.58,-0.04);
+  \node[anchor=north, font=\fontsize{6.2}{7.4}\selectfont, text=black!85, align=center] at (7.950,-0.20) {%
+    Theorems~\ref{thm:can}--\ref{thm:ci-period} (all f.g.\ char-$0$ domains $A$) and linear height bound $c\,h_H(\bar{x}) \le d(F) + C$\\
+    {\fontsize{5.6}{6.6}\selectfont (bypassing Uniformizability Conj.~1.6 \cite{JSZ24} for $\mathcal{M}_h$)}%
+  };
+\end{tikzpicture}
+\caption{Chronological progression of the arithmetic Shafarevich conjecture across six Deligne--Mumford geometric regimes and the single-quadric boundary (1962--2026). Pale green marks classes established in earlier work, including fixed-type hyperk\"ahler varieties via Kuga--Satake \cite{And96,She17,Tak20,FLTZ26}. Grey (\textbf{?}) marks regimes that remained open. Dark green marks the four general classes proved over every finitely generated characteristic-zero integral domain $A$ in Theorems~\ref{thm:can}--\ref{thm:ci-period}, together with bounded-degree linear-in-discriminant moduli height bounds. Hatched pale red marks single quadrics $(2; n)$, whose moduli stack has infinite automorphism group and is handled via flag varieties \cite{JL15}.}
+\label{fig:timeline}
+\end{figure}
+\FloatBarrier
+
+\subsection{Main results}\label{sec:main-theorems}
+
+Throughout, a \emph{finitely generated integral domain of characteristic zero} is a subring $A \subset \mathbb{C}$ finitely generated as a $\mathbb{Z}$-algebra, with fraction field $K = \Frac(A)$ and normalization $A^{\mathrm{norm}}$ in $K$. For an algebraic stack $\mathcal{M}$ over $A$, we write $\pi_0(\mathcal{M}(A))$ for the set of isomorphism classes in the groupoid $\mathcal{M}(A)$, and for a smooth proper morphism $f : \mathcal{X} \to \Spec A$, a \emph{relative polarization class} is a section $\lambda \in \Pic_{\mathcal{X}/A}(A)$ of the fppf relative Picard sheaf with ample geometric fibers (see Section~\ref{sec:conventions} for the distinction from global line bundles).
+
+\begin{theorem}[General Shafarevich Conjecture for canonically polarized varieties]\label{thm:can}
+Let $A$ be a finitely generated integral domain of characteristic zero with fraction field $K$.
+\begin{enumerate}
+\item[(a)] Fix a polynomial $h \in \mathbb{Q}[t]$ of positive degree $n \ge 1$. Consider smooth proper morphisms $f : \mathcal{X} \to \Spec A$ whose geometric fibers are connected canonically polarized varieties ($\omega_{\mathcal{X}/A}$ relatively ample) with Hilbert polynomial $p(m) = \chi(\mathcal{X}_{\bar{s}}, \omega_{\mathcal{X}_{\bar{s}}}^{\otimes m})$ equal to $h$. Then:
+\begin{enumerate}
+\item[(i)] only finitely many $K$-isomorphism classes of generic fibers $\mathcal{X}_K$ arise from such models over $A$;
+\item[(ii)] if $A$ is normal, there are only finitely many $A$-isomorphism classes of such models $\mathcal{X} \to \Spec A$;
+\item[(iii)] for arbitrary (possibly non-normal) $A$, there are only finitely many $A$-isomorphism classes of such models $\mathcal{X} \to \Spec A$ satisfying $H^0(\mathcal{X}_{\bar{s}}, T_{\mathcal{X}_{\bar{s}}}) = 0$ on every geometric fiber (or more generally, whose automorphism group schemes are unramified over $A$, which holds automatically after inverting finitely many primes depending only on $h$).
+\end{enumerate}
+\item[(b)] For every integer $n \ge 1$ and every real bound $V > 0$, statements \textup{(i)}--\textup{(iii)} hold simultaneously for all smooth proper morphisms $f : \mathcal{X} \to \Spec A$ whose geometric fibers $X$ are connected $n$-dimensional canonically polarized varieties with canonical volume $K_X^n \le V$ (with the finitely many excluded primes in~\textup{(iii)} depending only on $n$ and $V$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[General Shafarevich Conjecture for polarized good minimal models, Calabi--Yau, and hyperk\"ahler manifolds]\label{thm:min}
+Let $A$ be a finitely generated integral domain of characteristic zero with fraction field $K$, and let $h \in \mathbb{Q}[t]$ be a polynomial of positive degree. Consider pairs $(f : \mathcal{X} \to \Spec A, \lambda)$ where $f$ is a smooth proper morphism with connected geometric fibers whose canonical bundle is semi-ample on every geometric fiber, $\lambda \in \Pic_{\mathcal{X}/A}(A)$ is a relative polarization class of Hilbert polynomial $h$, and the generic fiber satisfies $H^0(\mathcal{X}_K, T_{\mathcal{X}_K}) = 0$ and $H^1(\mathcal{X}_K, \mathcal{O}_{\mathcal{X}_K}) = 0$. Then:
+\begin{enumerate}
+\item[(i)] only finitely many $K$-isomorphism classes of generic fibers $(\mathcal{X}_K, \lambda_K)$ arise from such models over $A$;
+\item[(ii)] if $A$ is normal, there are only finitely many $A$-isomorphism classes of such pairs $(\mathcal{X}, \lambda)$ (and hence only finitely many $A$-isomorphism classes of smooth proper schemes $\mathcal{X} \to \Spec A$ admitting such a relative polarization);
+\item[(iii)] for arbitrary (possibly non-normal) $A$, there are only finitely many $A$-isomorphism classes of such pairs satisfying $H^0(\mathcal{X}_{\bar{s}}, T_{\mathcal{X}_{\bar{s}}}) = 0$ on every geometric fiber (or more generally, whose polarized automorphism group schemes are unramified over $A$, which holds automatically after inverting finitely many primes depending only on $h$).
+\end{enumerate}
+In particular, statements \textup{(i)}--\textup{(iii)} hold for all smooth proper schemes $\mathcal{X} \to \Spec A$ whose generic fiber is a strict Calabi--Yau manifold or an irreducible holomorphic symplectic (hyperk\"ahler) manifold equipped with a relative polarization class $\lambda \in \Pic_{\mathcal{X}/A}(A)$ of Hilbert polynomial $h$ (with $H^0(T) = 0$ on all geometric fibers for statement \textup{(iii)}).
+\end{theorem}
+
+In the Calabi--Yau and hyperk\"ahler specialization of Theorem~\ref{thm:min}, semiampleness on special fibers is automatic: triviality of $\omega_{\mathcal{X}_K}$ over $K$ implies that over every discrete valuation ring $R$ dominating a point of $\Spec A$, $\omega_{\mathcal{X}_R/R}$ differs from $\mathcal{O}_{\mathcal{X}_R}$ by a multiple of the irreducible special fiber, so $\omega_{\mathcal{X}_{\bar{s}}} \cong \mathcal{O}_{\mathcal{X}_{\bar{s}}}$ is trivial on every geometric fiber.
+
+\begin{theorem}[Smooth non-quadric complete intersections, quasi-finite period maps, and bounded-degree moduli heights]\label{thm:ci-period}
+Let $A$ be a finitely generated integral domain of characteristic zero with fraction field $K$.
+\begin{enumerate}
+\item[(i)] Let $T = (d_1, \dots, d_c; n)$ be a smooth complete intersection type with $n \ge 1$, $d_i \ge 2$ (removing degree-$1$ hyperplanes), and $T \neq (2; n)$, so only single quadrics are excluded and every smooth hypersurface type $(d; n)$ with $d \ge 3$ and $n \ge 1$ is included. Write $\mathcal{C}_T$ for the moduli stack of smooth complete intersections of type $T$ in Brauer--Severi $\mathbb{P}^{n+c}$-schemes (Section~\ref{sec:complete-intersections}). Then only finitely many $K$-isomorphism classes in $\pi_0(\mathcal{C}_T(K))$ admit a smooth model in $\mathcal{C}_T(A)$. The set $\pi_0(\mathcal{C}_T(A))$ itself is finite whenever $A$ is normal, or whenever $T$ is neither plane cubics $(3; 1)$ with $3 \notin A^\times$ nor odd-dimensional intersections of two quadrics $(2, 2; n)$ with $2 \notin A^\times$; hence the underlying smooth schemes fall into finitely many abstract $A$-isomorphism classes.
+\item[(ii)] Let $\mathcal{M}$ be a separated algebraic stack of finite type over $A$ whose generic fiber $\mathcal{M}_K$ is a Deligne--Mumford stack admitting a quasi-projective coarse moduli space $M_K$. Suppose that $\mathcal{M}_{\mathbb{C}}$ supports a polarized integral variation of Hodge structures $(\mathbb{V}_{\mathbb{Z}}, \mathcal{F}^\bullet, Q)$ whose complex analytic period map has discrete fibers on an \'etale atlas of $\mathcal{M}_{\mathbb{C}}$. Then only finitely many $K$-isomorphism classes in $\pi_0(\mathcal{M}(K))$ are represented by objects of $\mathcal{M}(A)$. If $A$ is normal and $\mathcal{M}$ has finite diagonal over $A$, or if $A$ is arbitrary and $\mathcal{M}$ has finite unramified diagonal over $A$ (for instance, if $\mathcal{M}$ is a separated Deligne--Mumford stack of finite type over $A$), then $\pi_0(\mathcal{M}(A))$ itself is finite.
+\item[(iii)] Let $K$ be a number field, let $S$ be a finite set of places of $K$ containing all archimedean places, and let $\mathcal{M}$ be $\mathcal{M}_{h, K}^{\mathrm{can}}$, $\mathcal{M}_{h, K}^{\mathrm{DM}}$, or the generic fiber of a fixed separated finite-type algebraic stack $\mathcal{M}_{\mathcal{O}_{K, S}}$ over $\mathcal{O}_{K, S}$ satisfying the hypotheses of \textup{(ii)}. Fix a projective compactification $M \hookrightarrow \overline{M}$ of its quasi-projective coarse moduli space $M$ over $K$ and an ample line bundle $H$ on $\overline{M}$. For every integer $r \ge 1$, there exist constants $c > 0$ and $C \ge 0$ (depending on $\mathcal{M}$, the fixed model $\mathcal{M}_{\mathcal{O}_{K, S}}$ in case \textup{(ii)}, $\overline{M}, H, K, S, r$) such that every smooth model as in Theorem~\ref{thm:can}\textup{(a)} or Theorem~\ref{thm:min} over $\mathcal{O}_{F, S_F}$ (respectively, every point of $\mathcal{M}_{\mathcal{O}_{K, S}}(\mathcal{O}_{F, S_F})$ in case \textup{(ii)}) over a finite extension $F/K$ of degree $[F : K] \le r$ has coarse moduli point $\bar{x} \in M(F) \subseteq \overline{M}(F)$ satisfying
+\[
+  c\, h_H(\bar{x}) \le d(F) + C,
+\]
+where $d(F) = [F : \mathbb{Q}]^{-1} \log |\Disc(\mathcal{O}_F)|$ is the absolute logarithmic root discriminant.
+\end{enumerate}
+\end{theorem}
+
+The proofs of Theorems~\ref{thm:can}--\ref{thm:ci-period} rest on four general results established in Sections~\ref{sec:vojta} and~\ref{sec:mechanisms}, which we collect here for reference:
+
+\begin{theorem}[Four main ingredients]\label{thm:mechanisms}
+\begin{enumerate}
+\item[(a)] For every smooth proper normal crossings Deligne--Mumford global quotient stack model $(\mathcal{X}_{\mathcal{O}_{K, S}}, \mathcal{D}_{\mathcal{O}_{K, S}})$ over $\mathcal{O}_{K, S}$ with projective coarse space $X$, big bundle $H$ on $X$, $r \ge 1$, and $\varepsilon > 0$, integral points $x$ of $\mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}}$ over $\mathcal{O}_{F, S_F}$ with $[F : K] \le r$ outside a proper closed subset $Z \subsetneq X$ satisfy
+\[
+  h_{K_{\mathcal{X}} + \mathcal{D}}(x) \le d(F) + \varepsilon h_H(\bar{x}_F) + C
+\]
+(Theorem~\ref{thm:stacky-vojta}).
+\item[(b)] For every maximally varying projective family $f : Y \to X$ whose geometric generic fiber is smooth and admits a good minimal model over a smooth proper integral Deligne--Mumford quotient stack $X$ over $\mathbb{C}$ with arbitrary finite generic stabilizers and discriminant contained in a reduced divisor $\Delta$, the log canonical bundle $K_X + \Delta$ is big (Theorem~\ref{thm:inertia-free}).
+\item[(c)] Every separated finite-type Deligne--Mumford stack $\mathcal{M}$ over a number field $K_0$ satisfying number-field coarse finiteness and curvewise coarse degree boundedness enjoys finiteness of represented $K$-classes (and of integral isomorphism classes over normal $A$, or arbitrary $A$ under finite unramified diagonal) over every finitely generated characteristic-zero domain $A$ containing $K_0$ (Theorem~\ref{thm:persistence}).
+\item[(d)] For each Hilbert polynomial $h$, there exist $m, N > 0$ depending only on $h$ such that $L^{\otimes m}$ is very ample with no higher cohomology on every characteristic-$p$ ($p \nmid N$) smooth liftable special fiber of a polarized minimal model of Hilbert polynomial $h$ (Proposition~\ref{prop:uniform-embedding}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Non-normal plane-cubic counterexample]\label{thm:nonnormal}
+Over the finitely generated characteristic-zero integral domain $A = \mathbb{Z}[1/2, s, 3t, t^2, t^3]$ with normalization $\widetilde{A} = \mathbb{Z}[1/2, s, t]$, the smooth plane cubics $X_i \subset \mathbb{P}^2_A$ ($i \ge 1$) defined by $F(x + t s^i y,\, y + t s^i z,\, z) = 0$ for $F(x, y, z) = y^2 z - x^3 + x z^2$ are pairwise non-isomorphic even as abstract $A$-schemes, while all become isomorphic to $E_{\widetilde{A}} = \{F = 0\}$ over $\widetilde{A}$ and over $\Frac(A)$.
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes the relationship between Theorems~\ref{thm:can}--\ref{thm:nonnormal} and earlier work.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{5.95cm}>{\raggedright\arraybackslash}p{5.90cm}@{}}
+\toprule
+\textbf{Geometric regime} & \textbf{Prior work (1962--2026)} & \textbf{This paper} \\
+\midrule
+Canonically polarized ($\dim \ge 2$) &
+  Open in general (Vakil's Murphy's Law \cite{Vak06}; behind Uniformizability Conj.~1.6 \cite{JSZ24}); curves $g\ge 2$ settled by Faltings \cite{Fal83}. &
+  All $n \ge 1$, fixed $h$ or bounded $K_X^n \le V$, over every f.g.\ char-$0$ domain $A$ (Theorem~\ref{thm:can}). \\
+\addlinespace[3pt]
+Polarized good minimal models, CY \& HK &
+  K3 / fixed-type HK via Kuga--Satake \cite{And96,She17,Tak20,FLTZ26}; strict Calabi--Yau manifolds (e.g.\ quintic $3$-folds) open. &
+  All polarized good minimal models (fixed $h$, $H^0(T_X) = H^1(\mathcal{O}_X) = 0$, incl.\ all strict CY \& HK; Theorem~\ref{thm:min}). \\
+\addlinespace[3pt]
+Smooth complete intersections &
+  del Pezzo \cite{Sch85}, Hodge level $\le 1$ \cite{JL17a}, sextic surfaces \cite{JL17b}, Zariski non-density for $d\gg n$ \cite{LV20}; general $d\ge 3$ open \cite[Conj.~1.4]{JL17a}. &
+  All non-quadric types $T \neq (2; n)$, including all smooth hypersurfaces $d \ge 3$, $n \ge 1$ (Theorem~\ref{thm:ci-period}(i), Fig.~\ref{fig:hypersurface-lattice}). \\
+\addlinespace[3pt]
+Quasi-finite period maps &
+  Shimura / Kuga--Satake families and persistence for schemes \cite{JL24,JSZ24}; general non-uniformizable DM stacks open. &
+  All separated finite-type stacks with DM generic fiber, quasi-proj.\ coarse space, and quasi-finite period map (Theorem~\ref{thm:ci-period}(ii)). \\
+\addlinespace[3pt]
+Bounded-degree height bounds &
+  Scheme-level bounds \cite{OAI-V}; quantitative subexponential counts for Shimura/K3 spreads \cite{Goe26}. &
+  Uniform linear bound $c\,h_H(\bar{x}) \le d(F) + C$ over all $[F:K] \le r$ (Theorems~\ref{thm:ci-period}(iii), \ref{thm:nf-induction}). \\
+\addlinespace[3pt]
+Non-normal integral descent &
+  Normal $A$ via stacky Hermite--Minkowski \cite{JL20}; behavior over non-normal $A$ open. &
+  Unramified-diagonal descent + plane-cubic counterexample at $p = 3$ (Theorems~\ref{thm:persistence}, \ref{thm:nonnormal}). \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Comparison of prior results with Theorems~\ref{thm:can}--\ref{thm:nonnormal} over finitely generated characteristic-zero integral domains $A$ (with bounded-degree height bounds in Row~5 over finite extensions of a number field $K$).}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Overview of the proof}\label{sec:overview}
+
+Even with the effective truncated Vojta inequality for smooth projective normal crossings pairs \cite[Theorem~A]{OAI-V} and strong Bombieri--Lang finiteness for geometrically integral projective pairs $(X, D)$ over finitely generated characteristic-zero rings \cite[Theorems~B and C(ii)]{OAI-V}, four obstacles separate scheme-level finiteness from the General Shafarevich Conjecture on moduli stacks $\mathcal{M}$:
+\begin{enumerate}
+\item \emph{No finite \'etale scheme cover.} Moduli stacks $\mathcal{M}_h^{\mathrm{can}}$ exhibit arbitrarily bad singularities \cite{Vak06}, and whether $\mathcal{M}_h$ admits a finite \'etale cover by a scheme (Uniformizability Conjecture~1.6 \cite[\S1.5]{JSZ24}) remains open. One cannot simply pass to a finite \'etale scheme atlas, nor is the coarse space $M_h$ generally of log general type (just as $\mathbb{A}^1_j$ has infinitely many $\mathbb{Z}$-points).
+\item \emph{Nontrivial generic stabilizers.} Closed substacks $\mathcal{Z} \subset \mathcal{M}_h$ encountered in Noetherian induction routinely carry nontrivial generic inertia, such as the hyperelliptic involution. Stacky Viehweg hyperbolicity for KSBA stable pairs needs no generic-stabilizer hypothesis \cite[Theorem~A and Corollary~B]{CZ-K}, whereas the theorem for good minimal models \cite[Theorem~A]{CZ-V} assumed generically trivial stabilizers.
+\item \emph{Mixed-characteristic boundedness.} Matsusaka's Big Theorem \cite{Mat72} gives finite type over $\mathbb{Q}$, but positive-characteristic boundedness in dimension $n \ge 3$ remains open. Placing smooth families over a mixed-characteristic domain $A$ (given without a preset projective embedding) into a single finite-type spread therefore requires uniform embeddings on liftable special fibers.
+\item \emph{Persistence and non-normal descent.} Extending finiteness from $S$-integer rings $\mathcal{O}_{K, S}$ to arbitrary finitely generated domains $A$ is Lang's Persistence Conjecture \cite[p.~202]{Lan86}, previously known for schemes mapping quasi-finitely to $\mathcal{M}_h$ \cite{JSZ24} and subvarieties of period domains \cite{JL24}. Descending finiteness from $A^{\mathrm{norm}}$ to a non-normal domain $A$ further requires control of finite unramified $\Isom$ schemes.
+\end{enumerate}
+
+The proof overcomes all four obstacles in four steps. First, Proposition~\ref{prop:uniform-embedding} bridges mixed characteristic. Using only characteristic-zero semistable reduction by alteration \cite{ALT} and characteristic-zero minimal model theory \cite{BCHM}, we show that outside finitely many primes $p \mid N(h)$, every smooth liftable reduction $(X, L)$ of Hilbert polynomial $h$ with semi-ample $K_X$ is embedded by a uniform power $L^{\otimes m}$. This places all smooth models over $A[1/N'(h)]$ into a single separated finite-type Deligne--Mumford spread $\mathcal{M}_h$.
+
+Second, on every positive-dimensional closed substack $\mathcal{Z} \subseteq \mathcal{M}_{h, K}$, we build a smooth proper Deligne--Mumford compactification $(\widetilde{\mathcal{Z}}, \mathcal{D})$ whose log canonical bundle $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$ is big (Proposition~\ref{prop:stacky-compact}). Building on Viehweg hyperbolicity for schemes \cite{VZ02,CP15,CP19,PS17,WW23} and stacks \cite{CZ-H,CZ-P,CZ-K,CZ-V}, Theorem~\ref{thm:inertia-free} removes the trivial-generic-stabilizer restriction from \cite{CZ-V}. A Newton power-sum trace along a finite flat cover replaces the generic-generation step.
+
+Third, over a number field $K$, we avoid finite \'etale scheme covers (and orbifold approaches such as \cite{WP26}) by proving a Stacky Truncated Vojta Inequality directly on $(\widetilde{\mathcal{Z}}, \mathcal{D})$ (Theorem~\ref{thm:stacky-vojta}). Pulling back \cite[Theorem~A]{OAI-V} along a finite flat cover $\pi : Y \to \widetilde{\mathcal{Z}}$ \cite{KV04,AVA16} adds the ramification height $h_R$ via Riemann--Hurwitz. Tate's trace formula then cancels $h_R$ against the discriminant jump $d(L) - d(F)$. Because $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$ is big, Kodaira's lemma turns this into a linear-in-discriminant height bound $c\,h_H(\bar{x}) \le d(F) + C$ off a proper closed substack. Noetherian induction (Theorem~\ref{thm:nf-induction}) covers all of $\mathcal{M}_h$, and Northcott's theorem plus Stacky Hermite--Minkowski \cite{JL20} give finiteness over $\mathcal{O}_{K, S}$.
+
+Fourth, Theorem~\ref{thm:persistence} lifts finiteness from $\mathcal{O}_{K, S}$ to an arbitrary finitely generated domain $A$ without Uniformizability Conjecture~1.6. Inducting on $\trdeg_{\mathbb{Q}} K$, we realize $A$ inside the coordinate ring of a curve $C$ over a lower-transcendence base. By Ascher--Taji coarse degree boundedness \cite{AT}, any two coarse maps of degree at most $d$ that agree at $2d + 1$ algebraic specializations coincide identically. Strict-Henselian descent along $A \hookrightarrow A^{\mathrm{norm}}$ then upgrades finiteness to non-normal $A$ whenever the diagonal is finite and unramified. Conversely, Theorem~\ref{thm:nonnormal} uses an explicit characteristic-$3$ global vector field on a plane cubic to show that neither hypothesis can be dropped. Finally, for stacks with quasi-finite period maps (Theorem~\ref{thm:ci-period}), a neat level-$p$ finite \'etale cover kills stabilizer actions on the Hodge lattice and descends the period map to a quasi-projective coarse space. Its subvarieties are of log general type by \cite{Zuo00,Bru18,Bru20,BC20,BBT23}, and \cite[Theorems~B and C(ii)]{OAI-V} plus Stacky Chevalley--Weil \cite{JL20} complete the proof.
+
+\paragraph{Organization of the paper}
+Section~\ref{sec:moduli} collects our conventions on relative polarizations and summarizes the moduli stacks $\mathcal{M}_{h,\mathbb{Q}}^{\mathrm{can}}$ and $\mathcal{M}_{h,\mathbb{Q}}^{\mathrm{DM}}$. Section~\ref{sec:vojta} proves the Stacky Truncated Vojta Inequality (Theorem~\ref{thm:stacky-vojta}), deferring the local different and wild-ramification estimates to Appendix~\ref{app:hyp-pers}. Section~\ref{sec:induction} carries out Noetherian induction over number fields (Theorem~\ref{thm:nf-induction}). Section~\ref{sec:mechanisms} presents generic-inertia-free Viehweg hyperbolicity (Theorem~\ref{thm:inertia-free}), proves single-curve persistence (Theorem~\ref{thm:persistence}), and outlines mixed-characteristic uniform embeddings (Proposition~\ref{prop:uniform-embedding}), with full technical verifications in Appendices~\ref{app:hyp-pers} and~\ref{app:uniform-emb}. Section~\ref{sec:ci-period} treats quasi-finite period maps, smooth non-quadric complete intersections, bounded-degree height bounds, and proves the non-normal plane-cubic counterexample (Theorem~\ref{thm:nonnormal}), with remaining details in Appendix~\ref{app:ci-heights}. Section~\ref{sec:discussion} records concluding remarks and open questions.
+
+\section{Preliminaries on moduli stacks}\label{sec:moduli}
+
+We record the polarization conventions and characteristic-zero moduli stack properties used throughout Sections~\ref{sec:induction} and~\ref{sec:mechanisms}. Throughout this section, fix a polynomial $h \in \mathbb{Q}[t]$ of degree $n \ge 1$.
+
+\subsection{Relative polarizations and vanishing hypotheses}\label{sec:conventions}
+
+\paragraph{Relative polarization classes vs.\ global line bundles}
+Over an arbitrary integral domain $A$, three notions of polarized isomorphism differ: (1) pairs $(\mathcal{X}, \mathcal{L})$ with a global relatively ample line bundle $\mathcal{L}$, (2) global line bundles modulo $f^* \Pic(A)$, and (3) \emph{relative polarization classes} $\lambda \in \Pic_{\mathcal{X}/A}(A)$, meaning global sections of the fppf sheaf $\Pic_{\mathcal{X}/A} := R^1 f_* \mathbb{G}_m$ with ample geometric fibers. Suppose $\Pic(A)$ contains an element $M$ of infinite order, for example when $\Spec A$ is a spread of a punctured positive-rank elliptic curve. For a trivial family $\mathcal{X} = X_0 \times \Spec A$ with ample $\mathcal{L}_0$, the twists $(\mathcal{X}, \mathcal{L}_0 \otimes f^* M^{\otimes i})$ ($i \in \mathbb{Z}$) are pairwise non-isomorphic: any isomorphism between the $i$-th and $j$-th twists identifies pushforwards of a large $m$-th power, and taking determinants forces $M^{\otimes (i - j) m h(m)} \cong \mathcal{O}_A$, so $i = j$. Similarly, when $g_0 := \gcd_{m \ge m_0}(m h(m)) > 0$, torsion twists of order not dividing $g_0$ never collapse, regardless of $\Aut(\mathcal{X})$.
+
+Consider also the Leray exact sequence
+\[
+  0 \longrightarrow \Pic(A) \xrightarrow{\;f^*\;} \Pic(\mathcal{X}) \longrightarrow \Pic_{\mathcal{X}/A}(A) \xrightarrow{\;\mathrm{ob}\;} \Br'(A),
+\]
+where $\Br'(A) := H^2_{\mathrm{\acute{e}t}}(\Spec A, \mathbb{G}_m)$ is the cohomological Brauer group and $\mathrm{ob}(\lambda)$ is torsion via the associated Brauer--Severi scheme. A relative polarization class $\lambda \in \Pic_{\mathcal{X}/A}(A)$ need not lift to a global line bundle when $\mathrm{ob}(\lambda) \neq 0$, even over $\mathcal{O}_{K,S}$. It always lifts \'etale locally on $\Spec A$, and it lifts globally whenever $\mathcal{X} \to \Spec A$ has a section or over any smooth complex curve by Tsen's theorem. The rigidified stack $\mathcal{M}_h^{\mathrm{DM}} = \Pol_h^{\mathrm{DM}} \mathbin{\!/\!/\!} \mathbb{G}_m$ \cite{AOV08,JSZ24} parametrizes smooth proper morphisms $f : \mathcal{X} \to S$ with a single relative polarization class $\lambda \in \Pic_{\mathcal{X}/S}(S)$ of Hilbert polynomial $h$. For canonically polarized varieties (Theorem~\ref{thm:can}), the canonical bundle $\omega_{\mathcal{X}/A}$ is intrinsic to $\mathcal{X}/A$, so no $\Pic(A)$-quotient arises. For polarized minimal models (Theorem~\ref{thm:min}), finiteness of pairs $(\mathcal{X}/A, \lambda)$ directly gives finiteness of unpolarized $A$-isomorphism classes of smooth proper schemes $\mathcal{X} \to \Spec A$ admitting such a polarization, as well as finiteness of pairs $(\mathcal{X}, \mathcal{L})$ modulo $f^*\Pic(A)$.
+
+\paragraph{Role of the vanishing hypotheses in Theorem~\ref{thm:min}}
+When $K_X$ is merely semi-ample rather than ample, the two cohomological vanishings serve distinct purposes. First, $H^1(X, \mathcal{O}_X) = 0$ makes the Picard scheme discrete, preventing a fixed variety $X$ from supporting a positive-dimensional family of polarizations inside $L \otimes \Pic^0(X)$ with no variation of $X$. Second, $H^0(X, T_X) = 0$ makes the automorphism and $\Isom$ group schemes unramified on the fibers where it holds. In characteristic zero, once $H^1(X, \mathcal{O}_X) = 0$ and $K_X$ is semi-ample, the connected automorphism group fixes the discrete polarization class and is therefore trivial by finiteness of polarized automorphisms \cite[\S1]{JSZ24}, so $H^0(X, T_X) = 0$ holds automatically on the generic fiber. By Hodge symmetry, both vanishings are automatic in characteristic zero for strict Calabi--Yau manifolds ($K_X \cong \mathcal{O}_X$, $h^i(\mathcal{O}_X) = 0$ for $0 < i < \dim X$, $\dim X \ge 3$, finite $\pi_1$) and for hyperk\"ahler manifolds, where $T_X \cong \Omega^1_X$ gives $h^0(T_X) = h^{1,0}(X) = 0$. Requiring $H^0(\mathcal{X}_{\bar{s}}, T_{\mathcal{X}_{\bar{s}}}) = 0$ on every geometric fiber keeps polarized $\Isom$ schemes unramified over $A$, securing integral finiteness even when $A$ is non-normal.
+
+\subsection{The canonically polarized moduli stack \texorpdfstring{$\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$}{M(h, can)}}\label{sec:moduli-can}
+
+Let $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$ denote the moduli stack over $\mathbb{Q}$ whose $S$-points are smooth proper morphisms $f : \mathcal{X} \to S$ with connected canonically polarized geometric fibers ($\omega_{\mathcal{X}/S}$ relatively ample) and Hilbert polynomial $\chi(\mathcal{X}_{\bar{s}}, \omega_{\mathcal{X}_{\bar{s}}}^{\otimes m}) = h(m)$.
+
+\begin{proposition}[Characteristic-zero moduli and KSBA closure of $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$]\label{prop:moduli-can}
+\begin{enumerate}
+\item[(i)] $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$ is a separated Deligne--Mumford stack of finite type over $\mathbb{Q}$ with quasi-projective coarse moduli space $M_{h, \mathbb{Q}}^{\mathrm{can}}$ \cite{Mat72,Vie95,MM64}.
+\item[(ii)] For $n = \deg h$ and $v = n! \cdot (\text{leading coefficient of } h) \in \mathbb{Z}_{>0}$, $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$ embeds as an open substack into Koll\'ar's proper separated finite-type Deligne--Mumford moduli stack $\overline{\mathcal{M}}_{n, v, \mathbb{Q}}^{\mathrm{KSBA}}$ of KSBA stable varieties of dimension $n$ and canonical volume $v$ (with empty boundary divisor), whose coarse moduli space $\overline{M}_{n, v, \mathbb{Q}}^{\mathrm{KSBA}}$ is projective \cite[Theorem~8.1]{Kol23}, \cite{KP17}.
+\item[(iii)] For every integer $n \ge 1$ and real bound $V > 0$, only finitely many Hilbert polynomials $h(m) = \chi(X, \omega_X^{\otimes m})$ occur among smooth connected $n$-dimensional canonically polarized varieties over $\mathbb{C}$ with canonical volume $K_X^n \le V$ \cite[Theorem~1.1]{HMX18}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Matsusaka's Big Theorem \cite{Mat72}, a single power $\omega_X^{\otimes m_0}$ is very ample with no higher cohomology for all smooth canonically polarized varieties of Hilbert polynomial $h$ in characteristic zero. This presents $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$ as a quotient stack
+\[
+  \mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}} \simeq \bigl[H_h^{\mathrm{can}} / \PGL_{h(m_0)}\bigr]
+\]
+of a locally closed subscheme of a Hilbert scheme. In characteristic zero, $H^0(X, T_X) = 0$ for canonically polarized varieties, so $\underline{\Aut}(X)$ is finite and unramified. Separatedness follows from Matsusaka--Mumford \cite[Theorem~2]{MM64}, and quasi-projectivity of $M_{h, \mathbb{Q}}^{\mathrm{can}}$ is Viehweg's theorem \cite[Theorem~1.13]{Vie95}. Part~(ii) is \cite[Theorem~8.1]{Kol23} and \cite{KP17}. For~(iii), smooth canonical volumes $v = K_X^n$ are positive integers, so $K_X^n \le V$ splits into finitely many fixed-volume loci. Each locus is bounded in characteristic zero by \cite[Theorem~1.1]{HMX18} (building on \cite{HMX14}), so only finitely many Hilbert polynomials occur.
+\end{proof}
+
+\subsection{The rigidified moduli stack \texorpdfstring{$\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$}{M(h, DM)} of polarized minimal models}\label{sec:moduli-dm}
+
+Let $\Pol_{h, \mathbb{Q}}^{\mathrm{DM}}$ be the fibered category over $\mathbb{Q}$ of pairs $(f : \mathcal{X} \to S, \mathcal{L})$ where $f$ is smooth proper with connected geometric fibers $X$ having semi-ample canonical bundle, $H^0(X, T_X) = 0$, and $H^1(X, \mathcal{O}_X) = 0$, and $\mathcal{L}$ is $f$-relatively ample with Hilbert polynomial $h$. Following \cite[Theorem~A.1]{AOV08} and \cite[\S1.1]{JSZ24}, let
+\[
+  \mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}} := \Pol_{h, \mathbb{Q}}^{\mathrm{DM}} \mathbin{\!/\!/\!} \mathbb{G}_m
+\]
+be its rigidification by the central $\mathbb{G}_m$ of scalar automorphisms of $\mathcal{L}$.
+
+\begin{proposition}[Structure of $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$]\label{prop:moduli-dm}
+\begin{enumerate}
+\item[(i)] For every $\mathbb{Q}$-scheme $S$, $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}(S)$ is equivalent to the groupoid of pairs $(f : \mathcal{X} \to S, \lambda)$ where $f$ is smooth proper with geometric fibers as above and $\lambda \in \Pic_{\mathcal{X}/S}(S)$ is a relative polarization class of Hilbert polynomial $h$.
+\item[(ii)] $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$ is a separated Deligne--Mumford stack of finite type over $\mathbb{Q}$ with quasi-projective coarse moduli space $M_{h, \mathbb{Q}}^{\mathrm{DM}}$ \cite{Mat72,Vie95,MM64,LRW}.
+\item[(iii)] Every polarized strict Calabi--Yau manifold and every polarized irreducible holomorphic symplectic (hyperk\"ahler) manifold of Hilbert polynomial $h$ over a characteristic-zero base defines a point of $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) follows directly from rigidification \cite[Appendix~A]{AOV08}. For~(ii), Matsusaka's Big Theorem \cite{Mat72} gives an integer $m_0 = m_0(h)$ such that $L^{\otimes m_0}$ is very ample with no higher cohomology. Complete linear systems embed the polarized fibers into a finite-type Hilbert scheme modulo $\PGL_{h(m_0)}$. We retain the original polarization class $\lambda$ via the finite-type $m_0$-th root torsor of the hyperplane class in the relative Picard sheaf, as detailed in Section~\ref{sec:uniform-embedding}.
+
+Both $H^0(X, T_X) = 0$ and $H^1(X, \mathcal{O}_X) = 0$ are open conditions by upper semicontinuity; indeed, $h^1(\mathcal{O}_X) = 0$ is open and closed in smooth projective characteristic-zero families by Hodge theory. By Li--Rao--Wang \cite[Corollary~1.2]{LRW}, applied with trivial auxiliary bundle along smooth curves in each connected parameter stratum, semiampleness of $K_X$ is also open and closed. Because $H^0(X, T_X) = 0$, the polarized automorphism group scheme is finite and unramified over $\mathbb{Q}$, so $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$ is Deligne--Mumford of finite type over $\mathbb{Q}$. Smooth fibers with semi-ample $K_X$ are non-ruled, so separatedness follows from \cite[Theorem~2]{MM64}. Quasi-projectivity of $M_{h, \mathbb{Q}}^{\mathrm{DM}}$ follows from \cite[Theorem~1.13]{Vie95} on each of the finitely many double Hilbert polynomials $(\alpha, \beta) \mapsto \chi(X, \omega_X^{\otimes \alpha} \otimes L^{\otimes \beta})$ occurring for fixed $h$ (Section~\ref{sec:persistence}). Part~(iii) is immediate from $K_X \cong \mathcal{O}_X$, $h^1(\mathcal{O}_X) = 0$, and $h^0(T_X) = 0$ for strict Calabi--Yau and hyperk\"ahler manifolds.
+\end{proof}
+
+\section{A stacky truncated Vojta inequality on smooth proper Deligne--Mumford stacks}\label{sec:vojta}
+
+To control heights of integral points on a moduli stack without knowing whether a finite \'etale scheme cover exists, we establish a truncated Vojta inequality directly on smooth proper Deligne--Mumford quotient stacks. The geometric idea is straightforward: pull back the scheme-level inequality \cite[Theorem~A]{OAI-V} along a finite flat cover $\pi : Y \to \mathcal{X}$ from a smooth projective scheme. By Riemann--Hurwitz, the log canonical height on $Y$ picks up the ramification height $h_R(y_L)$; conversely, Tate's trace formula bounds the field-discriminant jump $d(L) - d(F)$ above by $h_R(y_L) + O(1)$, so $h_R(y_L)$ cancels cleanly from both sides.
+
+Throughout this section, let $K$ be a number field with ring of integers $\mathcal{O}_K$, and let $S$ be a finite set of places of $K$ containing all archimedean places. For a finite extension $F/K$, write $S_F$ for the places of $F$ above $S$ and $\mathcal{O}_{F, S_F}$ for its ring of $S_F$-integers. In this section only, $(\mathcal{X}, \mathcal{D})$ denotes an abstract smooth proper Deligne--Mumford stack pair over $K$ with coarse moduli space $X$, rather than a family of polarized varieties. Following \cite[\S1.1]{OAI-V}, we use absolute ($\mathbb{Q}$-normalized) logarithmic Weil heights $h_L(\cdot)$ and the absolute logarithmic root discriminant
+\[
+  d(F) := \frac{\log |\Disc(\mathcal{O}_F)|}{[F : \mathbb{Q}]}.
+\]
+Let $\mathcal{X}$ be a smooth proper Deligne--Mumford stack over $K$ with projective coarse moduli space $\pi_{\mathrm{c}} : \mathcal{X} \to X$, and let $\mathcal{L}$ be a Cartier divisor on $\mathcal{X}$. Choose a positive integer $m$, such as a common multiple of the geometric stabilizer orders of $\mathcal{X}$, with $\mathcal{L}^{\otimes m} \cong \pi_{\mathrm{c}}^* M$ for a Cartier divisor $M$ on $X$. For $x \in \mathcal{X}(\overline{K})$ with coarse image $\bar{x} = \pi_{\mathrm{c}}(x) \in X(\overline{K})$, set
+\[
+  h_{\mathcal{L}}(x) := \frac{1}{m} h_M(\bar{x}).
+\]
+Up to $O(1)$, this height is independent of $m$ and of the Weil height representative for $M$. Equivalently, for any finite surjective morphism $\pi : Y \to \mathcal{X}$ from a projective $K$-scheme $Y$ and any $y \in Y(\overline{K})$ with $\pi(y) = x$, functoriality of Weil heights gives $h_{\mathcal{L}}(x) = h_{\pi^* \mathcal{L}}(y) + O(1)$, matching \cite[\S2.3]{AVA16}.
+
+Suppose further that $(\mathcal{X}_{\mathcal{O}_{K, S}}, \mathcal{D}_{\mathcal{O}_{K, S}})$ is a normal crossings model over $\mathcal{O}_{K, S}$ in the sense of \cite[\S2.4]{AVA16}: $\mathcal{X}_{\mathcal{O}_{K, S}} \to \Spec \mathcal{O}_{K, S}$ is a smooth proper Deligne--Mumford stack with integral generic fiber $\mathcal{X}$ and projective coarse moduli space $X$, and $\mathcal{D}_{\mathcal{O}_{K, S}} \subset \mathcal{X}_{\mathcal{O}_{K, S}}$ is a fiberwise normal crossings divisor with generic fiber $\mathcal{D}$. We do not assume that $\mathcal{X}$ has generically trivial stabilizers.
+
+For a finite extension $F/K$, an integral point of the open stack $\mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}}$ over $\mathcal{O}_{F, S_F}$ is a morphism of algebraic stacks
+\[
+  x : T := \Spec \mathcal{O}_{F, S_F} \longrightarrow \mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}}.
+\]
+More generally, for any rational point $x_F : \Spec F \to \mathcal{X} \setminus \mathcal{D}$ extending to a morphism $x : T = \Spec \mathcal{O}_{F, S_F} \to \mathcal{X}_{\mathcal{O}_{K, S}}$, its absolute truncated counting function with respect to $\mathcal{D}_{\mathcal{O}_{K, S}}$ is defined by
+\[
+  N_S^{(1)}(\mathcal{D}, x) := \frac{1}{[F : \mathbb{Q}]} \sum_{\substack{v \in \Spec \mathcal{O}_{F, S_F} \\ x \bmod v \in \mathcal{D}}} \log \#\kappa(v),
+\]
+where $x \bmod v \in \mathcal{D}$ means that the pullback of the ideal sheaf $\mathcal{I}_{\mathcal{D}_{\mathcal{O}_{K, S}}}$ along $x$ is contained in the maximal ideal of $\mathcal{O}_{F, v}$. In particular, if $x$ maps into $\mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}}$, then $N_S^{(1)}(\mathcal{D}, x) = 0$.
+
+\begin{theorem}[Stacky Truncated Vojta Inequality]\label{thm:stacky-vojta}
+Let $(\mathcal{X}_{\mathcal{O}_{K, S}}, \mathcal{D}_{\mathcal{O}_{K, S}})$ be a smooth proper normal crossings Deligne--Mumford stack model over $\mathcal{O}_{K, S}$ whose integral generic fiber $\mathcal{X}$ is a global quotient stack with projective coarse moduli space $\pi_{\mathrm{c}} : \mathcal{X} \to X$ and generic boundary divisor $\mathcal{D}$. Let $H$ be a big line bundle on $X$, let $r \ge 1$ be an integer, and let $\varepsilon > 0$ be a real number. Then there exist a proper Zariski-closed $K$-subset $Z \subsetneq X$ containing $\pi_{\mathrm{c}}(\mathcal{D})$ and a real constant $C = C(\mathcal{X}_{\mathcal{O}_{K, S}}, \mathcal{D}_{\mathcal{O}_{K, S}}, H, r, \varepsilon)$ such that for every finite extension $F/K$ of degree $[F : K] \le r$ and every morphism $x : \Spec \mathcal{O}_{F, S_F} \to \mathcal{X}_{\mathcal{O}_{K, S}}$ whose coarse generic point $\bar{x}_F$ lies in $(X \setminus Z)(F)$,
+\begin{equation}\label{eq:stacky-vojta}
+  h_{K_{\mathcal{X}} + \mathcal{D}}(x) \le d(F) + N_S^{(1)}(\mathcal{D}, x) + \varepsilon h_H(\bar{x}_F) + C.
+\end{equation}
+In particular, if $x$ maps into the integral complement $(\mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}})(\mathcal{O}_{F, S_F})$ and $\bar{x}_F \notin Z$, then
+\begin{equation}\label{eq:stacky-vojta-int}
+  h_{K_{\mathcal{X}} + \mathcal{D}}(x) \le d(F) + \varepsilon h_H(\bar{x}_F) + C.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We combine the effective truncated Vojta inequality \cite[Theorem~A]{OAI-V} with the finite flat cover and ramification cancellation argument of Abramovich and V\'arilly-Alvarado \cite[Propositions~2.3 and~3.2]{AVA16}. Every step is verified directly in absolute ($\mathbb{Q}$-normalized) conventions for arbitrary finite stabilizers, including nontrivial generic inertia.
+
+First we construct a finite flat cover of $\mathcal{X}$ by a smooth projective scheme. Since $\mathcal{X}$ is a smooth proper Deligne--Mumford quotient stack over $K$ with projective coarse moduli space, \cite[Proposition~2.3]{AVA16} and Kresch--Vistoli \cite[Theorem~1]{KV04} provide a finite surjective morphism $\pi : Y \to \mathcal{X}$ from a smooth projective integral $K$-scheme $Y$. Neither result needs trivial generic stabilizers once $\mathcal{X}$ is a quotient stack. If $Y$ is disconnected, replace it by one connected component; the restriction remains finite surjective, hence flat by miracle flatness on an \'etale atlas between smooth equidimensional schemes. The pullback $D_Y := \pi^* \mathcal{D}$ is \'etale locally a reduced normal crossings divisor on $Y$, and the ramification divisor $R \subset Y$ defined by $\Fitt_0(\Omega^1_{Y/\mathcal{X}})$ meets every stratum of $D_Y$ properly. Riemann--Hurwitz then reads
+\begin{equation}\label{eq:riemann-hurwitz}
+  K_Y = \pi^* K_{\mathcal{X}} + R, \qquad K_Y + D_Y = \pi^*(K_{\mathcal{X}} + \mathcal{D}) + R.
+\end{equation}
+Let $D_\pi := \rank(\pi_* \mathcal{O}_Y) \in \mathbb{Z}_{\ge 1}$ be the finite flat rank of $\pi$. Even with nontrivial generic stabilizers on $\mathcal{X}$, the scheme-theoretic fiber of $\pi$ over any geometric point $\Spec \overline{K} \to \mathcal{X}$ is a finite $\overline{K}$-scheme of degree $D_\pi$.
+
+Enlarge $S$ to a finite set $S_0 \supseteq S$ of places of $K$ over which $Y$, $\pi$, $D_Y$, and $R$ spread to a smooth proper projective model $\mathcal{Y} \to \Spec \mathcal{O}_{K, S_0}$ and a finite flat surjective morphism $\pi : \mathcal{Y} \to \mathcal{X}_{\mathcal{O}_{K, S_0}}$. Require also that $\mathcal{D}_{\mathcal{Y}} := \pi^* \mathcal{D}_{\mathcal{O}_{K, S_0}}$ be a fiberwise normal crossings divisor and that the relative ramification divisor $\mathcal{R} \subset \mathcal{Y}$, defined by $\Fitt_0(\Omega^1_{\mathcal{Y}/\mathcal{X}_{\mathcal{O}_{K, S_0}}})$, be flat over $\mathcal{O}_{K, S_0}$ with generic fiber $R$.
+
+Set $B_Y := (\pi_{\mathrm{c}} \circ \pi)^* H$ on $Y$. Because $\pi_{\mathrm{c}} \circ \pi : Y \to X$ is finite surjective and $H$ is big on $X$, the bundle $B_Y$ is big on $Y$ and satisfies $h_{B_Y}(y) = h_H(\pi_{\mathrm{c}}(\pi(y))) + O(1)$ for all $y \in Y(\overline{K})$.
+
+Next apply \cite[Theorem~A]{OAI-V} on $Y$ over $K$ with excluded places $S_0$, big bundle $B_Y$, degree bound $r' := D_\pi r$, and tolerance $\varepsilon > 0$. Notice that \cite[Theorem~A]{OAI-V} does not require geometric integrality. Equivalently, one may pass to the constant field $K' = H^0(Y, \mathcal{O}_Y) \supseteq K$: since $Y \to \Spec K' \to \Spec K$ forces $K' \subseteq K(y)$, we have $K'(y) = K(y)$ and $[K(y) : K'] \le [K(y) : K]$, leaving absolute $\mathbb{Q}$-normalized heights, discriminants, and truncated counting functions unchanged. Blowing up self-intersections of $D_Y$, if strict simple normal crossings is desired, is log-crepant and preserves $N_{S_0}^{(1)}$ up to $O(1)$ after enlarging $S_0$ once. Enlarging the exceptional locus to include $D_Y \cup R$, we obtain a proper Zariski-closed $K$-subset $Z_Y \subsetneq Y$ containing $D_Y \cup R$ and a constant $C_1$ such that
+\begin{equation}\label{eq:vojta-Y}
+  h_{K_Y + D_Y}(y) \le d(K(y)) + N_{S_0}^{(1)}(D_Y, y) + \varepsilon h_{B_Y}(y) + C_1
+\end{equation}
+for every $y \in (Y \setminus Z_Y)(\overline{K})$ with $[K(y) : K] \le D_\pi r$. Define the proper Zariski-closed $K$-subset
+\[
+  Z := (\pi_{\mathrm{c}} \circ \pi)(Z_Y) \subsetneq X,
+\]
+which contains $\pi_{\mathrm{c}}(\mathcal{D})$ because $D_Y = \pi^* \mathcal{D} \subseteq Z_Y$ and $\pi$ is surjective.
+
+Now let $F/K$ be a finite extension of degree $[F : K] \le r$, and let $x : T := \Spec \mathcal{O}_{F, S_F} \to \mathcal{X}_{\mathcal{O}_{K, S}}$ be a morphism whose coarse generic point $\bar{x}_F$ lies outside $Z$. Restrict $x$ to $T_0 := \Spec \mathcal{O}_{F, S_{0, F}}$, where $S_{0, F}$ is the set of places of $F$ above $S_0$, and form the fiber product
+\[
+  Y_{T_0} := \mathcal{Y} \times_{\mathcal{X}_{\mathcal{O}_{K, S_0}}} T_0 \longrightarrow T_0.
+\]
+The stack $\mathcal{X}_{\mathcal{O}_{K, S_0}}$ is separated and Deligne--Mumford, so its diagonal is finite and schematic. Thus $x|_{T_0} : T_0 \to \mathcal{X}_{\mathcal{O}_{K, S_0}}$ is representable regardless of whether $\mathcal{X}$ carries nontrivial generic stabilizers. Hence $Y_{T_0}$ is a scheme, finite flat of rank $D_\pi$ over $T_0$. Since $\mathcal{Y}$ and $\mathcal{X}_{\mathcal{O}_{K, S_0}}$ are smooth of the same relative dimension over $\mathcal{O}_{K, S_0}$, the finite flat map $\pi$ is a local complete intersection (lci) morphism of relative dimension zero. Its base change $Y_{T_0} \to T_0$ is therefore also finite flat lci of relative dimension zero, with
+\[
+  \Fitt_0(\Omega^1_{Y_{T_0}/T_0}) = \mathcal{O}_{Y_{T_0}}(-\mathcal{R}|_{Y_{T_0}}).
+\]
+
+Pick a closed point $y_0$ of the generic fiber $Y_{T_0} \times_{T_0} \Spec F$ with residue field $L := \kappa(y_0)$, and write $y_L \in Y(L) \subseteq Y(\overline{K})$ for the induced point of $Y$. We have $[L : F] \le D_\pi$, so $[L : K] \le D_\pi r$. Since $\Spec L \to Y$ factors through $\Spec K(y_L)$, we get $K(y_L) \subseteq L$ and therefore $[K(y_L) : K] \le [L : K] \le D_\pi r$. Because $\bar{x}_F \notin Z = (\pi_{\mathrm{c}} \circ \pi)(Z_Y)$ and $R \subseteq Z_Y$, the whole generic fiber $Y_{T_0} \times_{T_0} \Spec F$ avoids $Z_Y$ and $R$. Thus $Y_{T_0} \times_{T_0} \Spec F$ is finite \'etale over $F$ and $y_L \notin Z_Y$. By the valuative criterion of properness over the Dedekind domain $\mathcal{O}_{L, S_{0, L}}$, the point $y_L$ extends uniquely to an integral section
+\[
+  y : \Spec \mathcal{O}_{L, S_{0, L}} \longrightarrow Y_{T_0} \longrightarrow \mathcal{Y}.
+\]
+
+We next compare the truncated counting functions. By \cite[\S1.2, Proof of Corollary~1.1]{OAI-V} (using transitivity of discriminants and the lower bound $e_{w/u} - 1 \le \ord_w(\mathfrak{D}_{L/K(y_L)})$ from \cite[Chapter~III, Proposition~13]{Ser79}), passing from $K(y_L)$ to the finite extension $L \supseteq K(y_L)$ can only increase the sum of the logarithmic root discriminant and the absolute truncated counting function:
+\begin{equation}\label{eq:counting-up}
+  d(K(y_L)) + N_{S_0}^{(1)}(D_Y, y_L) \le d(L) + N_{S_0, L}^{(1)}(D_Y, y),
+\end{equation}
+where $N_{S_0, L}^{(1)}(D_Y, y) := \frac{1}{[L:\mathbb{Q}]} \sum_{w \nmid S_0,\, y \bmod w \in \mathcal{D}_{\mathcal{Y}}} \log \#\kappa(w)$. Now for every finite place $w \nmid S_0$ of $L$ lying over a place $v \nmid S_0$ of $F$, because $\mathcal{D}_{\mathcal{Y}} = \pi^* \mathcal{D}_{\mathcal{O}_{K, S_0}}$, we have $y \bmod w \in \mathcal{D}_{\mathcal{Y}}$ if and only if $x \bmod v \in \mathcal{D}_{\mathcal{O}_{K, S_0}}$. Using $\sum_{w \mid v} f_{w/v} \le \sum_{w \mid v} e_{w/v} f_{w/v} = [L : F]$, we obtain
+\begin{equation}\label{eq:counting-down}
+\begin{aligned}
+  N_{S_0, L}^{(1)}(D_Y, y)
+  &= \frac{1}{[L : \mathbb{Q}]} \sum_{\substack{v \nmid S_0 \\ x \bmod v \in \mathcal{D}}} \sum_{w \mid v} f_{w/v} \log \#\kappa(v) \\
+  &\le \frac{1}{[F : \mathbb{Q}]} \sum_{\substack{v \nmid S_0 \\ x \bmod v \in \mathcal{D}}} \log \#\kappa(v)
+  \le N_S^{(1)}(\mathcal{D}, x).
+\end{aligned}
+\end{equation}
+(In particular, if $x$ maps into $\mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}}$, then $N_{S_0, L}^{(1)}(D_Y, y) = 0$ identically.)
+
+We next apply the discriminant--ramification bound established via Tate's trace formula and local Gorenstein duality in Lemma~\ref{lem:disc-ram} (Appendix~\ref{app:hyp-pers}):
+\begin{equation}\label{eq:disc-ram}
+  d(L) - d(F) \le h_R(y_L) + C_2,
+\end{equation}
+where $C_2$ depends only on $\mathcal{Y}$, $\mathcal{X}_{\mathcal{O}_{K, S_0}}$, $\mathcal{R}$, $S_0$, and $D_\pi$ (and is independent of $F$ and $x$).
+
+Finally, we cancel $h_R(y_L)$. By the Riemann--Hurwitz formula \eqref{eq:riemann-hurwitz} and functoriality of Weil heights,
+\[
+  h_{K_Y + D_Y}(y_L) = h_{K_{\mathcal{X}} + \mathcal{D}}(x) + h_R(y_L) + O(1), \qquad h_{B_Y}(y_L) = h_H(\bar{x}_F) + O(1).
+\]
+Substituting these together with \eqref{eq:counting-up}, \eqref{eq:counting-down}, and \eqref{eq:disc-ram} into \eqref{eq:vojta-Y} gives
+\[
+  h_{K_{\mathcal{X}} + \mathcal{D}}(x) + h_R(y_L) \le d(F) + h_R(y_L) + N_S^{(1)}(\mathcal{D}, x) + \varepsilon h_H(\bar{x}_F) + C.
+\]
+Canceling $h_R(y_L)$ from both sides yields \eqref{eq:stacky-vojta}, and setting $N_S^{(1)}(\mathcal{D}, x) = 0$ for integral points of $\mathcal{X}_{\mathcal{O}_{K, S}} \setminus \mathcal{D}_{\mathcal{O}_{K, S}}$ gives \eqref{eq:stacky-vojta-int}.
+\end{proof}
+
+\section{Noetherian induction over number fields}\label{sec:induction}
+
+We now apply Theorem~\ref{thm:stacky-vojta} together with stacky Viehweg hyperbolicity (\cite[Theorem~A and Corollary~B]{CZ-K} for canonically polarized varieties, and Theorem~\ref{thm:inertia-free} for polarized minimal models with arbitrary generic stabilizers) to prove full bounded-degree coarse height bounds and Shafarevich finiteness over every ring of $S$-integers $\mathcal{O}_{K, S}$ of a number field $K$.
+
+\subsection{Compactification, resolution, and universal-family extension}\label{sec:compactification}
+
+Let $K$ be a number field, and let $\mathcal{M}$ be either:
+\begin{itemize}
+\item (Case~1) the separated finite-type Deligne--Mumford moduli stack $\mathcal{M}_{h, K}^{\mathrm{can}}$ over $K$ of smooth proper connected canonically polarized varieties with fixed Hilbert polynomial $h \in \mathbb{Q}[t]$; or
+\item (Case~2) the separated finite-type Deligne--Mumford moduli stack $\mathcal{M}_{h, K}^{\mathrm{DM}}$ over $K$ parametrizing smooth proper connected varieties $X$ equipped with a relative polarization class $\lambda \in \Pic_{X/S}(S)$ of Hilbert polynomial $h$ whose geometric fibers have semi-ample canonical bundle, $H^0(X, T_X) = 0$, and $H^1(X, \mathcal{O}_X) = 0$.
+\end{itemize}
+In both cases, by Viehweg's theorem \cite[Theorem~1.13]{Vie95}, $\mathcal{M}$ has a quasi-projective coarse moduli space $M$. Fix a projective compactification $M \hookrightarrow \overline{M}$ over $K$ and an ample line bundle $H$ on $\overline{M}$.
+
+To apply stacky Viehweg hyperbolicity (Theorem~\ref{thm:inertia-free}) to an arbitrary positive-dimensional closed substack $\mathcal{Z} \subseteq \mathcal{M}_{h, K}^{\mathrm{DM}}$ in Case~2, we need two geometric inputs: the universal family over $\mathcal{M}_{h, K}^{\mathrm{DM}}$ must be globally projective (so it extends projectively across a compactification of $\mathcal{Z}$, despite the possible Brauer obstruction to lifting $\lambda$), and its restriction to $\mathcal{Z}$ must have maximal birational variation. The next two lemmas supply both inputs.
+
+\begin{lemma}[Projectivity of the universal family without Brauer obstruction]\label{lem:univ-proj}
+In Case~2, the universal smooth proper family $f_{\mathrm{univ}} : \mathcal{U}_{\mathrm{univ}} \to \mathcal{M}_{h, K}^{\mathrm{DM}}$ is a projective schematic morphism (over $\mathcal{M}_{h, K}^{\mathrm{DM}}$, without passing to a gerbe or requiring the relative polarization class $\lambda$ to lift to a global line bundle).
+\end{lemma}
+
+\begin{lemma}[Maximal birational variation in Case~2]\label{lem:max-var}
+Let $\mathcal{Z} \subseteq \mathcal{M}_{h, \mathbb{C}}^{\mathrm{DM}}$ be a positive-dimensional integral closed substack over $\mathbb{C}$. Then the restricted universal family $f_{\mathcal{Z}} : \mathcal{U}_{\mathcal{Z}} \to \mathcal{Z}$ has maximal birational variation, in the sense that $\Var(f_{\mathcal{Z}}) = \dim \mathcal{Z}$.
+\end{lemma}
+
+\begin{proposition}[Stacky log-general-type compactification of every closed substack]\label{prop:stacky-compact}
+Let $\mathcal{Z} \subseteq \mathcal{M}$ be an integral closed substack of positive dimension over $K$ (in Case~1 or Case~2), with coarse moduli space $Z \subseteq M$ and projective closure $\overline{Z} \subseteq \overline{M}$. Then there exist a smooth proper integral Deligne--Mumford stack $\widetilde{\mathcal{Z}}$ over $K$ with projective coarse moduli space $\widetilde{Z}$, a reduced normal crossings divisor $\mathcal{D} \subset \widetilde{\mathcal{Z}}$, and morphisms
+\[
+  \mu : \widetilde{\mathcal{Z}} \setminus \mathcal{D} \longrightarrow \mathcal{Z}, \qquad \bar{\mu}_{\mathrm{c}} : \widetilde{Z} \longrightarrow \overline{Z}
+\]
+such that:
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item $\widetilde{\mathcal{Z}}$ is a global quotient stack, $\mu : \widetilde{\mathcal{Z}} \setminus \mathcal{D} \to \mathcal{Z}$ is proper, representable, and birational (an isomorphism over a dense open substack $\mathcal{Z}^\circ \subseteq \mathcal{Z}$), and $\bar{\mu}_{\mathrm{c}} : \widetilde{Z} \to \overline{Z}$ is proper birational and extends the coarse moduli morphism induced by $\mu$;
+\item the log canonical line bundle $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$ is big on $\widetilde{\mathcal{Z}}$ (that is, a positive tensor power descends to a big line bundle on the projective coarse moduli space $\widetilde{Z}$).
+\end{enumerate}
+\end{proposition}
+
+In brief, Lemma~\ref{lem:univ-proj} restricts the relative anticanonical bundle of the ambient Brauer--Severi $\mathbb{P}^N$-bundle to $\mathcal{U}_{\mathrm{univ}}$, avoiding any $\Br'$ lift; Lemma~\ref{lem:max-var} uses the negativity lemma \cite[Corollary~3.54]{KM98} and countability of $\Pic(X_0) = \NS(X_0)$ to bound birational fibers; and Proposition~\ref{prop:stacky-compact} resolves the KSBA closure (Case~1) or a quotient compactification of $\mathcal{Z}$ together with the closure of $\mathcal{U}^\circ$ (Case~2) and invokes \cite[Corollary~B]{CZ-K} or Theorem~\ref{thm:inertia-free}. Complete proofs appear in Appendix~\ref{app:hyp-pers}.
+
+
+
+\subsection{Bounded-degree coarse height bounds and number-field Shafarevich finiteness}\label{sec:nf-finiteness}
+
+We now run Noetherian induction on closed substacks $\mathcal{Z} \subseteq \mathcal{M}$ using Theorem~\ref{thm:stacky-vojta} and Proposition~\ref{prop:stacky-compact}, combined with Proposition~\ref{prop:uniform-embedding} to place all smooth integral models over $\mathcal{O}_{K, S}$ into a single finite-type spread after enlarging $S$ by finitely many primes depending only on $h$. The key step compares the Kodaira lower bound $h_{K_{\widetilde{\mathcal{Z}}} + \mathcal{D}}(y) \ge \frac{1}{km} h_H(\bar{x}) - O(1)$ (from bigness of $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$) against the Stacky Truncated Vojta upper bound with $\varepsilon = \frac{1}{2km}$, leaving a positive height coefficient $\frac{1}{km} - \frac{1}{2km} = \frac{1}{2km} > 0$ off a proper closed substack.
+
+\begin{theorem}[Bounded-degree coarse height bounds and number-field Shafarevich finiteness]\label{thm:nf-induction}
+Let $K$ be a number field, let $S$ be a finite set of places of $K$ containing all archimedean places, and let $\mathcal{M}$ be either $\mathcal{M}_{h, K}^{\mathrm{can}}$ (Case~1) or $\mathcal{M}_{h, K}^{\mathrm{DM}}$ (Case~2) over $K$, with quasi-projective coarse moduli space $M \hookrightarrow \overline{M}$ and an ample line bundle $H$ on $\overline{M}$. Let $\mathcal{M}_{\mathcal{O}_{K, S_0}}$ be any fixed separated finite-type Deligne--Mumford spread of $\mathcal{M}$ over $\mathcal{O}_{K, S_0}$ (for a finite $S_0 \supseteq S$).
+\begin{enumerate}
+\item \emph{(Bounded-degree coarse height bound on a fixed spread.)} For every integer $r \ge 1$, there exist real constants $c = c(\mathcal{M}_{\mathcal{O}_{K, S_0}}, \overline{M}, H, r) > 0$ and $C = C(\mathcal{M}_{\mathcal{O}_{K, S_0}}, \overline{M}, H, r) \ge 0$ such that for every finite extension $F/K$ of degree $[F : K] \le r$ and every integral point $x \in \mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{F, S_{0, F}})$ with coarse moduli point $\bar{x} \in M(F) \subseteq \overline{M}(F)$,
+\begin{equation}\label{eq:height-bound}
+  c \, h_H(\bar{x}) \le d(F) + C.
+\end{equation}
+\item \emph{(Number-field finiteness on a fixed spread.)} The image of $\mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{K, S_0})$ in $M(\overline{K})$ is finite, and $\pi_0\bigl(\mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{K, S_0})\bigr)$ is finite.
+\item \emph{(All smooth integral models without preset embedding.)} Taking $\mathcal{M}_{\mathcal{O}_{K, S_0}}$ to be the spread constructed in Section~\ref{sec:uniform-embedding} (or enlarging $S_0$ so that the chosen spread agrees with the spread of Section~\ref{sec:uniform-embedding} over $\mathcal{O}_{K, S_0}$) with $S_0 \supseteq S$ containing all primes dividing $N'(h)$, every smooth canonically polarized model over $\mathcal{O}_{F, S_F}$ in Case~1 (respectively, every smooth polarized minimal model over $\mathcal{O}_{F, S_F}$ with semi-ample canonical bundle on every geometric fiber and $H^0(T) = H^1(\mathcal{O}) = 0$ on the generic fiber in Case~2) restricts to an object of $\mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{F, S_{0, F}})$. Consequently, \eqref{eq:height-bound} holds for all such smooth models over $\mathcal{O}_{F, S_F}$ with $[F : K] \le r$, and there are only finitely many $\mathcal{O}_{K, S}$-isomorphism classes of such smooth models over $\mathcal{O}_{K, S}$ (for $r = 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first prove \eqref{eq:height-bound} by Noetherian induction. Since $H$ is ample on $\overline{M}$, its Weil height is bounded below; fix a nonnegative representative $h_H \ge 0$ on $\overline{M}(\overline{K})$, so decreasing $c > 0$ preserves \eqref{eq:height-bound}. Every source $\Spec \mathcal{O}_{F, S_{0, F}}$ is reduced, so we may replace $\mathcal{M}$ by its reduction. We prove by Noetherian induction on reduced closed substacks $\mathcal{Z} \subseteq \mathcal{M}$ over $K$ (with Zariski closure $\mathcal{Z}_{\mathcal{O}_{K, S_0}} \subseteq \mathcal{M}_{\mathcal{O}_{K, S_0}}$) that for every integer $r \ge 1$ there exist constants $c_{\mathcal{Z}, r} > 0$ and $C_{\mathcal{Z}, r} \ge 0$ such that
+\begin{equation}\label{eq:height-ind}
+  c_{\mathcal{Z}, r} \, h_H(\bar{x}) \le d(F) + C_{\mathcal{Z}, r}
+\end{equation}
+for every finite extension $F/K$ with $[F : K] \le r$ and every $x \in \mathcal{Z}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{F, S_{0, F}})$.
+
+\begin{itemize}
+\item \emph{Base case ($\dim \mathcal{Z} = 0$):} The coarse moduli space $Z$ of $\mathcal{Z}$ is a finite $K$-scheme, so $Z(\overline{K})$ is a finite set and $h_H(\bar{x})$ is bounded by a finite constant $C_{\mathcal{Z}}$ independent of $F$ and $r$. Thus \eqref{eq:height-ind} holds with $c_{\mathcal{Z}, r} = 1$.
+
+\item \emph{Inductive step ($\dim \mathcal{Z} \ge 1$):} Passing to the finitely many irreducible components of $\mathcal{Z}$ (taking the minimum of their constants $c$ and the maximum of their constants $C$), we may assume $\mathcal{Z}$ is integral over $K$. Apply Proposition~\ref{prop:stacky-compact} to obtain a smooth proper integral Deligne--Mumford stack $(\widetilde{\mathcal{Z}}, \mathcal{D})$ over $K$ with projective coarse moduli space $\widetilde{Z}$, normal crossings divisor $\mathcal{D}$, proper representable birational morphism $\mu : \widetilde{\mathcal{Z}} \setminus \mathcal{D} \to \mathcal{Z}$ (an isomorphism over a dense open $\mathcal{Z}^\circ \subseteq \mathcal{Z}$), proper birational coarse morphism $\bar{\mu}_{\mathrm{c}} : \widetilde{Z} \to \overline{Z}$, and big log canonical bundle $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$.
+
+Let $H_{\widetilde{Z}} := \bar{\mu}_{\mathrm{c}}^* (H|_{\overline{Z}})$ on $\widetilde{Z}$. Because $H|_{\overline{Z}}$ is ample on $\overline{Z}$ and $\bar{\mu}_{\mathrm{c}}$ is birational, $H_{\widetilde{Z}}$ is big and nef on $\widetilde{Z}$, and $h_{H_{\widetilde{Z}}}(\bar{y}) = h_H(\bar{\mu}_{\mathrm{c}}(\bar{y})) + O(1)$ for all $\bar{y} \in \widetilde{Z}(\overline{K})$. Fix a positive integer $m$ such that $m(K_{\widetilde{\mathcal{Z}}} + \mathcal{D})$ descends to a big Cartier divisor $M_1$ on $\widetilde{Z}$. Since $M_1$ is big on $\widetilde{Z}$, Kodaira's lemma provides a positive integer $k$ and an effective Cartier divisor $E$ on $\widetilde{Z}$ such that $k M_1 \sim H_{\widetilde{Z}} + E$. By positivity of Weil heights of effective divisors outside their support \cite[Theorem~B.8.1(e)]{HS00}, there exists a constant $C_E$ such that
+\begin{equation}\label{eq:kodaira-lb}
+  h_{K_{\widetilde{\mathcal{Z}}} + \mathcal{D}}(y) = \frac{1}{m} h_{M_1}(\bar{y}) + O(1) \ge \frac{1}{km} h_{H_{\widetilde{Z}}}(\bar{y}) - C_E
+\end{equation}
+for every $y \in \widetilde{\mathcal{Z}}(\overline{K})$ whose coarse image $\bar{y}$ lies outside $\Supp(E)$.
+
+Enlarge $S_0$ to a finite set of places $S_1 \supseteq S_0$ of $K$ such that $(\widetilde{\mathcal{Z}}, \mathcal{D})$ spreads out to a smooth proper normal crossings model $(\widetilde{\mathcal{Z}}_{\mathcal{O}_{K, S_1}}, \mathcal{D}_{\mathcal{O}_{K, S_1}})$ over $\mathcal{O}_{K, S_1}$ and $\mu$ spreads out to a proper representable morphism $\mu : \widetilde{\mathcal{Z}}_{\mathcal{O}_{K, S_1}} \setminus \mathcal{D}_{\mathcal{O}_{K, S_1}} \to \mathcal{Z}_{\mathcal{O}_{K, S_1}}$.
+
+Apply Theorem~\ref{thm:stacky-vojta} to $(\widetilde{\mathcal{Z}}_{\mathcal{O}_{K, S_1}}, \mathcal{D}_{\mathcal{O}_{K, S_1}})$ with big bundle $H_{\widetilde{Z}}$, degree bound $r$, and tolerance $\varepsilon := \frac{1}{2km}$. This produces a proper Zariski-closed $K$-subset $Z_1 \subsetneq \widetilde{Z}$ containing $\pi_{\mathrm{c}}(\mathcal{D})$ and a constant $C_1$ such that every integral point $y \in (\widetilde{\mathcal{Z}}_{\mathcal{O}_{K, S_1}} \setminus \mathcal{D}_{\mathcal{O}_{K, S_1}})(\mathcal{O}_{F, S_{1, F}})$ with $[F : K] \le r$ and $\bar{y} \notin Z_1$ satisfies
+\begin{equation}\label{eq:vojta-step}
+  h_{K_{\widetilde{\mathcal{Z}}} + \mathcal{D}}(y) \le d(F) + \frac{1}{2km} h_{H_{\widetilde{Z}}}(\bar{y}) + C_1.
+\end{equation}
+
+Let $\mathcal{Z}' \subsetneq \mathcal{Z}$ be the proper reduced closed substack formed by $\mathcal{Z} \setminus \mathcal{Z}^\circ$ together with the $\mu$-image of the preimage in $\widetilde{\mathcal{Z}} \setminus \mathcal{D}$ of $Z_1 \cup \Supp(E)$. Take any $x \in \mathcal{Z}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{F, S_{0, F}})$ with $[F : K] \le r$. If $x_F \in \mathcal{Z}'(F)$, then $x$ factors through $\mathcal{Z}'_{\mathcal{O}_{K, S_0}}$ because $\mathcal{O}_{F, S_{0, F}}$ is a domain. Since $\dim \mathcal{Z}' < \dim \mathcal{Z}$, the induction hypothesis gives \eqref{eq:height-ind}.
+
+Otherwise, $x_F \in \mathcal{Z}^\circ(F)$ lifts uniquely to a rational point $y_F \in (\widetilde{\mathcal{Z}} \setminus \mathcal{D})(F)$ whose coarse image $\bar{y}_F$ avoids $Z_1 \cup \Supp(E)$. Because $\mu : \widetilde{\mathcal{Z}}_{\mathcal{O}_{K, S_1}} \setminus \mathcal{D}_{\mathcal{O}_{K, S_1}} \to \mathcal{Z}_{\mathcal{O}_{K, S_1}}$ is proper and representable over the Dedekind domain $\mathcal{O}_{F, S_{1, F}}$, the valuative criterion \cite[Lemma~2.5(1)]{AVA16} extends $y_F$ uniquely to an integral point $y \in (\widetilde{\mathcal{Z}}_{\mathcal{O}_{K, S_1}} \setminus \mathcal{D}_{\mathcal{O}_{K, S_1}})(\mathcal{O}_{F, S_{1, F}})$ lifting $x|_{\mathcal{O}_{F, S_{1, F}}}$. Combining \eqref{eq:kodaira-lb} and \eqref{eq:vojta-step} with $h_{H_{\widetilde{Z}}}(\bar{y}_F) = h_H(\bar{x}) + O(1)$ gives
+\[
+  \frac{1}{2km} h_H(\bar{x}) \le d(F) + C_2.
+\]
+Setting $c_{\mathcal{Z}, r} := \min\bigl(\frac{1}{2km}, c_{\mathcal{Z}', r}\bigr) > 0$ and $C_{\mathcal{Z}, r} := \max(0, C_2, C_{\mathcal{Z}', r}) \ge 0$ completes the Noetherian induction (since $h_H \ge 0$) and proves \eqref{eq:height-bound} for $\mathcal{Z} = \mathcal{M}$.
+\end{itemize}
+
+To prove~(2), set $r = 1$ in \eqref{eq:height-bound}, so $F = K$. Every $x \in \mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{K, S_0})$ has coarse point $\bar{x} \in M(K) \subseteq \overline{M}(K)$ with $h_H(\bar{x}) \le (d(K) + C)/c$. By Northcott's theorem for the ample bundle $H$ on $\overline{M}$, the image of $\mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{K, S_0})$ in $M(K)$ (and hence in $M(\overline{K})$) is finite. Since $\mathcal{O}_{K, S_0}$ is an integrally closed finitely generated $\mathbb{Z}$-subalgebra of $\overline{K}$ and $\mathcal{M}_{\mathcal{O}_{K, S_0}}$ has finite type and finite diagonal over $\mathcal{O}_{K, S_0}$, Stacky Hermite--Minkowski \cite[Proposition~4.19 and Corollary~4.22]{JL20} shows that $\pi_0\bigl(\mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{K, S_0})\bigr)$ is finite.
+
+For~(3), Proposition~\ref{prop:uniform-embedding} (together with the spread construction in Appendix~\ref{app:uniform-emb}) supplies a single separated finite-type Deligne--Mumford spread $\mathcal{M}_{\mathcal{O}_{K, S_0}}$ after enlarging $S$ by finitely many primes depending only on $h$. Every smooth model in Case~1, and every smooth polarized minimal model with semi-ample canonical bundle on every geometric fiber and generic $H^0(T) = H^1(\mathcal{O}) = 0$ in Case~2, restricts over $\mathcal{O}_{F, S_{0, F}}$ to an object of $\mathcal{M}_{\mathcal{O}_{K, S_0}}(\mathcal{O}_{F, S_{0, F}})$. Thus \eqref{eq:height-bound} holds for all such models over $\mathcal{O}_{F, S_F}$ with $[F : K] \le r$, and setting $r = 1$ yields finiteness of $\mathcal{O}_{K, S_0}$-isomorphism classes.
+
+Finally, restriction from $\mathcal{O}_{K, S}$-isomorphism classes to $\mathcal{O}_{K, S_0}$-isomorphism classes is injective across the finitely many excluded places $v \in S_0 \setminus S$: because every geometric special fiber has ample or semi-ample canonical bundle and is hence non-ruled, a generic isomorphism $\phi_K$ extends uniquely over the completed strict Henselization $\widetilde{R}$ of each $\mathcal{O}_{K, v}$ by Matsusaka--Mumford \cite[Theorem~2]{MM64} and descends to $\mathcal{O}_{K, v}$ by faithfully flat descent (detailed in Lemma~\ref{lem:excl-places}, Appendix~\ref{app:uniform-emb}). This gives finiteness over $\mathcal{O}_{K, S}$.
+\end{proof}
+
+\section{Generic-inertia-free Viehweg hyperbolicity, stacky persistence, and mixed-characteristic uniform embeddings}\label{sec:mechanisms}
+
+\subsection{Viehweg hyperbolicity with arbitrary generic stabilizers}\label{sec:inertia-free}
+
+Casalaina-Martin and Zhjeqi proved bigness of $K_X + \Delta$ for KSBA stable families with arbitrary stabilizers in \cite[Theorem~A]{CZ-K}, whereas their theorem for good minimal models \cite[Theorem~A]{CZ-V} assumed that the base has generically trivial stabilizers. We remove this hypothesis by replacing their generic-generation step with a Newton power-sum trace argument.
+
+\begin{theorem}[Generic-inertia-free stacky Viehweg hyperbolicity]\label{thm:inertia-free}
+Let $f : Y \to X$ be a surjective schematic projective morphism of smooth proper integral Deligne--Mumford global quotient stacks over $\mathbb{C}$ with projective coarse spaces and connected fibers. Suppose the geometric generic fiber admits a good minimal model and $\Var(f) = \dim X$. If the reduced divisor $\Delta$ contains the discriminant, then $K_X + \Delta$ is big.
+\end{theorem}
+
+\paragraph{Proof idea (full details in Appendix~\ref{app:hyp-pers})}
+After the initial log resolutions of \cite[\S4]{CZ-V}, let $\widetilde{X}$ be the resolved smooth proper global quotient base. The only place where \cite{CZ-V} assumes trivial generic stabilizers is \cite[Proposition~3.2]{CZ-V}, which needs $\tau_* \mathcal{O}_{X'}$ to be generically generated in order to push a relative pluricanonical section down from a finite flat cover $\tau : X' \to \widetilde{X}$. When $\widetilde{X}$ carries nontrivial generic inertia, generic generation can fail; however, the Higgs-bundle machinery of \cite[\S\S4.1.1--4.1.3]{CZ-K} requires only a \emph{single} nonzero section downstairs that lifts compatibly across further log resolutions.
+
+Because $\widetilde{X}$ is a global quotient stack with projective coarse space, Kresch--Vistoli \cite[Theorem~1]{KV04} supplies a finite flat cover $\tau : X' \to \widetilde{X}$ from a smooth projective variety $X'$ with no generic-inertia restriction. Maximal variation on $X'$ provides a big determinant bundle descending (up to a power) to $\widetilde{X}$, and a standard fiber-power construction produces a nonzero relative pluricanonical section $u$ upstairs. Pushing forward the powers $u^j$ ($1 \le j \le \deg \tau$) via the trace along $\tau$ yields global sections $\sigma_j$ downstairs. Over a geometric generic stack point of $\widetilde{X}$, $\tau$ splits into $\deg \tau$ sheets and the $\sigma_j$ evaluate to the power sums of the sheet values of $u$. Since $u \neq 0$, Newton's identities in characteristic zero force at least one $\sigma_j$ to be nonzero while preserving the stabilizer action. Passing to a maximal root and checking compatibility across blowups then feeds directly into \cite[Theorems~4.13 and~5.1]{CZ-K}, \cite[Theorem~B]{CZ-H}, and \cite[Corollary~B]{CZ-P} to show that $K_X + \Delta$ is big.
+
+\needspace{5\baselineskip}
+\subsection{Persistence by interpolation on a single curve}\label{sec:persistence}
+
+To lift finiteness from rings of $S$-integers to arbitrary finitely generated characteristic-zero domains without invoking Uniformizability Conjecture~1.6, we prove an unconditional stacky persistence theorem via $2d+1$ specializations along a single curve.
+
+\begin{theorem}[Unconditional Stacky Persistence]\label{thm:persistence}
+Let $\mathcal{M}$ be a separated Deligne--Mumford stack of finite type over a number field $K_0$, and let $M$ be its coarse moduli space. Suppose the following two conditions hold:
+\begin{enumerate}
+\item For each number field $L/K_0$, each finite set $S$ of places of $L$, and each fixed finitely presented model with quasi-compact separated diagonal over $\mathcal{O}_{L, S}$ of $\mathcal{M}_L$, the images of integral objects in $M(\overline{L})$ form a finite set. (It suffices to know this, for every $L/K_0$ and every starting finite set $S$, after enlarging $S$ for one chosen spread, since isomorphisms of generic fibers spread out.)
+\item Choose a locally closed immersion $M \hookrightarrow \mathbb{P}^N$ (or a morphism to a projective space injective on geometric points). For each fixed smooth connected affine complex curve $C$, the extensions to its smooth projective completion of all coarse maps $C \to M_{\mathbb{C}} \to \mathbb{P}^N_{\mathbb{C}}$ arising from objects of $\mathcal{M}(C)$ have bounded degree. The bound may depend on the curve and the embedding. (Fix an embedding $K_0 \hookrightarrow \mathbb{C}$ throughout.)
+\end{enumerate}
+Then the same geometric finiteness holds over every finitely generated integral domain $A$ of characteristic zero with fraction field $K$ containing $K_0$, for each fixed finitely presented model with quasi-compact separated diagonal having generic fiber $\mathcal{M}_K$ (counting images in $M(\overline{K})$). Moreover, for the objects themselves:
+\begin{itemize}
+\item only finitely many $K$-isomorphism classes in $\pi_0(\mathcal{M}(K))$ are represented by the $A$-objects;
+\item if $A$ is normal and the model has finite diagonal over $A$, there are only finitely many $A$-isomorphism classes;
+\item for possibly non-normal $A$, there are only finitely many $A$-isomorphism classes if the model has finite unramified diagonal over $A$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof of geometric finiteness]
+Fix a spread over $\mathcal{O}_{K_0, S}$. For the geometric and generic statements we may enlarge $A$ inside $K$ while keeping it finitely generated over $\mathbb{Z}$, so the model comes by base change from that spread (any generic isomorphism spreads out after inverting finitely many elements). We prove geometric finiteness by induction on $e = \trdeg_{\mathbb{Q}} K$. When $e = 0$, embed $A$ into $\mathcal{O}_{K, S'}$ for a large finite set $S'$ and apply~(1).
+
+For $e > 0$, pick a transcendence basis $t_1, \dots, t_e$ in $A$, and let $k_0$ be the relative algebraic closure of $K_0(t_1, \dots, t_{e-1})$ in $K$. Then $k_0/K_0(t_1, \dots, t_{e-1})$ is finite, and $K/k_0$ is a regular function field in one variable. Choose a smooth geometrically integral affine curve $C/k_0$ with function field $K$ by deleting the poles of a finite generating set of $A$, so $A \hookrightarrow k_0[C]$. Every $A$-object thus defines a family over $C$. Fix an embedding $\overline{k_0} \hookrightarrow \mathbb{C}$ extending $K_0 \hookrightarrow \mathbb{C}$, and let $d$ be the degree bound from~(2) for $C_{\mathbb{C}}$.
+
+Pick $2d + 1$ distinct points $s_1, \dots, s_{2d+1} \in C(\overline{k_0})$. For each $s = s_i$, evaluation $A \to \overline{k_0}$ at $s$ has image a finitely generated integral domain $A_s \supseteq \mathcal{O}_{K_0, S}$ of transcendence degree at most $e - 1$. By the induction hypothesis, the fiber at $s$ takes only finitely many coarse values in $M(\overline{\Frac(A_s)}) \subseteq M(\overline{k_0})$, so only finitely many $(2d + 1)$-tuples arise in $M(\overline{k_0})^{2d+1}$.
+
+Two morphisms $f, g : \overline{C}_{\mathbb{C}} \to \mathbb{P}^N_{\mathbb{C}}$ of degree at most $d$ that agree at $2d + 1$ distinct points are identical: each cross-product
+\[
+  f_i g_j - f_j g_i \in H^0\bigl(\overline{C}_{\mathbb{C}},\, f^* \mathcal{O}(1) \otimes g^* \mathcal{O}(1)\bigr)
+\]
+is a section of a line bundle of degree at most $2d$ vanishing at $2d + 1$ points, hence vanishes identically. Equality descends along $\overline{k_0} \hookrightarrow \mathbb{C}$, so the two maps coincide at the generic point of $C$, and injectivity of $M \to \mathbb{P}^N$ on geometric points forces equality in $M(\overline{K})$. This proves geometric finiteness over $\overline{K}$ without rigidity or uniformizability.
+\end{proof}
+
+Stacky Hermite--Minkowski \cite[Corollary~4.22]{JL20} then gives finiteness of $A$-isomorphism classes when $A$ is normal with finite diagonal (and hence finiteness of represented $K$-classes on a normal dense localization $A[1/g_0]$). For possibly non-normal $A$ under finite unramified diagonal, two $A$-objects sharing the same descent isomorphism over $\widetilde{A} \otimes_A \widetilde{A}$ give a section of their finite unramified $\Isom$ scheme $I \to \Spec A$ over $\widetilde{A}$; over a strict Henselization $R$ of $A$, $I_R$ splits into closed subschemes of $\Spec R$, and injectivity of $R \hookrightarrow \widetilde{A} \otimes_A R$ forces the section to descend to $R$ and hence to $A$. Both this strict-Henselian descent argument and the verification of Hypothesis~(2) for $\mathcal{M}_h^{\mathrm{can}}$ and $\mathcal{M}_h^{\mathrm{DM}}$ via Ascher--Taji \cite[Proposition~5.3]{AT} are given in full in Appendix~\ref{app:hyp-pers}.
+
+\subsection{Uniform embeddings at primes of good reduction}\label{sec:uniform-embedding}
+
+There is a crucial distinction between integral points of a single fixed finite-type spread of $\mathcal{M}_{h, \mathbb{Q}}$ and smooth polarized families over a mixed-characteristic domain $A$ specified without a preset projective embedding (since Matsusaka's Big Theorem in arbitrary positive characteristic remains open in dimension $n \ge 3$). We bridge this gap using the minimal model program \emph{only} on characteristic-zero generic fibers.
+
+\begin{proposition}[Uniform embeddings for smooth liftable minimal models]\label{prop:uniform-embedding}
+Fix a Hilbert polynomial $h \in \mathbb{Q}[t]$ of positive degree $n \ge 1$. There exist integers $m, N > 0$ depending only on $h$ with the following property. Let $(X, L)$ over an algebraically closed field of characteristic $p \nmid N$ occur as the geometric special fiber of a smooth polarized family over a discrete valuation ring of mixed characteristic, with geometrically connected fibers, Hilbert polynomial $h$ for the polarization, and semi-ample canonical bundle on both geometric fibers. Then $L^{\otimes m}$ is very ample without higher cohomology. The same assertion holds in characteristic zero, and one may take any sufficiently divisible $m$.
+\end{proposition}
+
+\paragraph{Proof idea and completion of Theorems~\ref{thm:can} and~\ref{thm:min} (full details in Appendix~\ref{app:uniform-emb})}
+The proof of Proposition~\ref{prop:uniform-embedding} has three steps. First, Matsusaka boundedness in characteristic zero \cite{Mat72} and open-and-closedness of semiampleness \cite[Corollary~1.2]{LRW} place all geometric generic fibers into finitely many characteristic-zero families. Applying projective semistable reduction by alteration \cite{ALT} yields finitely many projective semistable models $Y \to B$ (each equipped with a relatively very ample divisor $H_Y$), which spread out over $\mathbb{Z}[1/N_1]$.
+
+Second, take any smooth polarized family $(\mathcal{X}, \mathcal{L})$ over a mixed-characteristic discrete valuation ring $R$ of residue characteristic $p \nmid N_1$. Pulling back gives a semistable model $Y_R \to \Spec R$ birational to $\mathcal{X}$. Because the special fiber $X = \mathcal{X}_k$ has semi-ample canonical bundle, it is non-ruled. The divisorial valuation of $X$ must therefore center at the generic point of a single smooth component $V \subseteq Y_k$, ruling out blowups and positive-dimensional toric strata. Non-ruledness also prevents $\phi : V \dashrightarrow X$ from contracting any divisor of $X$. Letting $D_V$ be an effective divisor on $V$ representing the extended pullback $\phi^* L^{\otimes l}$ (for a uniform $l > 0$ from characteristic zero), pullback identifies the graded section rings $H^0(X, iK_X + jlL) = H^0(V, iK_V + jD_V)$, with bounded degree $H_Y^{n-1} \cdot D_V \le b$.
+
+Third, the pairs $(V, D_V)$ lie in a bounded Hilbert family over $\mathbb{Z}[1/N_1]$. Applying \cite[Theorem~1.2]{BCHM} strictly on the characteristic-zero generic fibers builds a bounded family of log canonical models $(Z, J)$ for $(V, \epsilon D_V)$. Spreading out over a dense open equates the section ring of $J$ on $Z$ with that of $m_0(K_X + \epsilon l L)$ on $X$, so passing to a uniform Veronese multiple yields $Z \cong X$ and recovers a fixed power of $L$ as $J - m_0 K_Z$. Noetherian induction on the complement places every occurring pair $(X, L)$ into finitely many bounded polarized families outside finitely many primes $p \mid N$, giving a uniform very ample power $L^{\otimes m}$.
+
+Applying Proposition~\ref{prop:uniform-embedding} across all closed points of $\Spec A[1/N]$ places all smooth models into a single separated finite-type Deligne--Mumford spread $\mathcal{M}_h$ over $\mathbb{Z}[1/N'(h)]$. Theorems~\ref{thm:nf-induction}(2) and~\ref{thm:persistence} then give finiteness of represented $K$-isomorphism classes. Across the primes dividing $N'(h)$, Matsusaka--Mumford extension (for normal $A$) or strict-Henselian descent (under unramified $\Isom$ schemes) recovers finiteness of $A$-isomorphism classes. Full details appear in Appendix~\ref{app:uniform-emb}.
+
+\section{Complete intersections, quasi-finite period maps, bounded-degree heights, and non-normal sharpness}\label{sec:ci-period}
+
+\subsection{Arbitrary Deligne--Mumford moduli stacks with quasi-finite period maps}\label{sec:period-maps}
+
+To prove Theorem~\ref{thm:ci-period}\textup{(ii)}, let $p \ge 3$ be an odd prime so that the principal congruence subgroup $\Gamma(p) \subseteq \Aut(\mathbb{V}_{\mathbb{Z}}, Q)$ is neat and torsion-free. Trivializing $\mathbb{V}_{\mathbb{Z}}/p\mathbb{V}_{\mathbb{Z}}$ produces a finite \'etale representable cover $\tau : \mathcal{M}(p) \to \mathcal{M}_{K_1}$ over a finite extension $K_1/K$. Every finite stabilizer of $\mathcal{M}(p)_{\mathbb{C}}$ maps into torsion-free $\Gamma(p)$ and therefore acts trivially on the polarized lattice, so the holomorphic period map descends to a discrete-fiber holomorphic map $\Phi_p : M(p)_{\mathbb{C}}^{\mathrm{an}} \to \Gamma(p) \backslash \mathbf{D}$ on the quasi-projective coarse space $M(p)_{\mathbb{C}}$. Every positive-dimensional irreducible subvariety $W \subseteq M(p)_{\mathbb{C}}$ inherits a horizontal polarized integral variation of Hodge structures with unipotent boundary monodromies and discrete-fiber period map, so Brunebarbe--Cadorel \cite[Theorem~1.1]{BC20} makes $W$ of log general type. Strong Bombieri--Lang \cite[Theorem~C(ii)]{OAI-V} then proves arithmetic hyperbolicity of $M(p)_{\mathbb{C}}$, which lifts to $\mathcal{M}(p)_{\mathbb{C}}$ and descends along $\tau$ to $\mathcal{M}_{\mathbb{C}}$ via Stacky Chevalley--Weil \cite[Theorem~5.1]{JL20}. The complete proof (including horizontal lifts on singular subvarieties and integral descent) is given in Appendix~\ref{app:ci-heights}.
+
+\subsection{Smooth non-quadric complete intersections and hypersurfaces}\label{sec:complete-intersections}
+
+To prove Theorem~\ref{thm:ci-period}\textup{(i)}, we treat all smooth complete intersection types $T = (d_1, \dots, d_c; n)$ with $d_i \ge 2$ and $T \neq (2; n)$ in three exhaustive cases: (1) all types other than cubic surfaces $(3; 2)$ and pairs of quadrics $(2, 2; n)$, which carry discrete-fiber period maps via Lemma~\ref{lem:inf-torelli} and Flenner \cite{Fle86} (with quasi-projectivity of the level-$p$ coarse space supplied by \cite{BBT23}) and thus follow from Theorem~\ref{thm:ci-period}\textup{(ii)}; (2) smooth cubic surfaces $(3; 2)$, where marking six ordered pairwise skew lines yields an open immersion $\mathcal{H}_{2,3}^{\mathrm{mk}} \hookrightarrow (\mathbb{P}^1 \setminus \{0, 1, \infty\})^4$; and (3) intersections of two quadrics $(2, 2; n)$ ($n \ge 1$), where marking the $n+3$ roots of the discriminant pencil gives a quasi-finite map $\mathcal{C}_{T, \mathbb{C}}^{\mathrm{mk}} \to (\mathbb{P}^1 \setminus \{0, 1, \infty\})^n$ via \cite[Lemma~5.3]{JL17a}. Figure~\ref{fig:hypersurface-lattice} illustrates the hypersurface lattice $(n, d)$.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \def\dx{1.45}
+  \def\dy{0.84}
+
+  \begin{scope}[shift={(0, 6.50)}]
+    \node[anchor=west, font=\footnotesize\bfseries] at (-0.60, 5.14) {(a) Prior finiteness: smooth hypersurfaces $X \subset \mathbb{P}^{n+1}$ ($\dim X = n$, degree $d$)};
+
+    \fill[ruledPrior!42!white] (-0.60, -0.40) rectangle (12.50, 0.28);
+    \fill[unknownG!35!white]   (-0.60, 0.28) rectangle (12.50, 4.86);
+    \draw[black!70, thin] (-0.60, -0.40) rectangle (12.50, 4.86);
+    \draw[black!75, thick] (-0.60, 0.28) -- (12.50, 0.28);
+    \draw[black!30, densely dashed] (8.55, -0.40) -- (8.55, 4.86);
+
+    \foreach \d/\yi in {2/0, 3/1, 4/2, 5/3, 6/4, 7/5}{
+      \node[anchor=east, font=\scriptsize] at (-0.70, \yi*\dy) {$d=\d$};
+    }
+    \node[rotate=90, font=\scriptsize\bfseries] at (-1.85, 2.15) {Degree $d$};
+
+    \foreach \n in {1,...,6}{
+      \fill[ruledPrior!75!white] ({(\n-1)*\dx-0.16}, -0.19) rectangle ({(\n-1)*\dx+0.16}, 0.13);
+      \fill[pattern=north east lines, pattern color=ruledNow!55!white] ({(\n-1)*\dx-0.16}, -0.19) rectangle ({(\n-1)*\dx+0.16}, 0.13);
+      \draw[black!75, thin] ({(\n-1)*\dx-0.16}, -0.19) rectangle ({(\n-1)*\dx+0.16}, 0.13);
+    }
+    \node[font=\footnotesize\bfseries, text=ruledNow!80!black] at (8.05, -0.03) {$\cdots$};
+    \node[anchor=west, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=ruledNow!80!black, align=left] at (8.70, -0.05) {Non-DM moduli ($d=2$,\\[-0.5pt]$\infty\;\Aut$; flag case \cite{JL15})};
+
+    \foreach \n in {1,...,6}{
+      \foreach \d/\yi in {3/1, 4/2, 5/3, 6/4, 7/5}{
+        \filldraw[fill=unknownG!80!white, draw=black!60, thin] ({(\n-1)*\dx}, \yi*\dy) circle (5.0pt);
+        \node[font=\fontsize{5.6}{6.0}\selectfont\bfseries, text=black!75] at ({(\n-1)*\dx}, \yi*\dy) {?};
+      }
+    }
+    \foreach \yi in {1,2,3,4,5}{
+      \node[font=\footnotesize\bfseries, text=black!55] at (8.05, \yi*\dy) {$\cdots$};
+    }
+
+    \foreach \yi in {1,2,3,4,5}{
+      \filldraw[fill=provedPrior, draw=black!75, thin] (0, \yi*\dy) circle (5.4pt);
+    }
+    \foreach \n/\yi in {2/1, 2/2, 3/1, 3/2, 4/1, 5/1, 2/4}{
+      \filldraw[fill=provedPrior, draw=black!75, thin] ({(\n-1)*\dx}, \yi*\dy) circle (5.4pt);
+    }
+
+    \node[anchor=south west, font=\fontsize{5.4}{6.2}\selectfont, text=black!85] at (-0.42, 5*\dy+0.21) {\cite{Sha63,Fal83} ($n\!=\!1$)};
+    \node[anchor=south, font=\fontsize{5.4}{6.2}\selectfont, text=black!85] at (1*\dx, 4*\dy+0.20) {\cite{JL17b}};
+    \node[anchor=south, font=\fontsize{5.4}{6.2}\selectfont, text=black!85] at (1*\dx, 2*\dy+0.20) {\cite{And96}};
+    \node[anchor=south, font=\fontsize{5.4}{6.2}\selectfont, text=black!85] at (2*\dx, 2*\dy+0.15) {\cite{JL17a}};
+    \node[anchor=north, font=\fontsize{5.3}{6.1}\selectfont, text=black!85] at (1*\dx, 1*\dy-0.21) {\cite{Sch85}};
+    \node[anchor=north, font=\fontsize{5.3}{6.1}\selectfont, text=black!85] at (2*\dx, 1*\dy-0.21) {\cite{JL17a}};
+    \node[anchor=north, font=\fontsize{5.3}{6.1}\selectfont, text=black!85] at (3*\dx, 1*\dy-0.21) {\cite{And96}};
+    \node[anchor=north, font=\fontsize{5.3}{6.1}\selectfont, text=black!85] at (4*\dx, 1*\dy-0.21) {\cite{JL17a}};
+
+    \draw[line width=1.2pt, black!85] (2*\dx, 3*\dy) circle (7.4pt);
+    \node[anchor=south west, font=\fontsize{5.7}{6.5}\selectfont, fill=white, fill opacity=0.96, text opacity=1, draw=black!50, inner sep=1.3pt] at (2*\dx+0.42, 3*\dy+0.29) {Quintic 3-folds $(3,5)$};
+    \draw[-stealth, thin, black] (2*\dx+0.46, 3*\dy+0.29) -- (2*\dx+0.22, 3*\dy+0.18);
+
+    \node[anchor=west, font=\fontsize{6.1}{7.4}\selectfont, text=black!85, align=left] at (8.70, 4.15*\dy) {%
+      Remaining $(n, d)$ with\\
+      $d \ge 3$ open (\textbf{?})\\[3pt]
+      {\fontsize{5.6}{6.6}\selectfont\itshape (\cite{LV20}: non-density}\\
+      {\fontsize{5.6}{6.6}\selectfont\itshape for $d \gg n$)}%
+    };
+    \draw[fill=provedPrior, draw=black!75, thin] (8.88, 1.95*\dy) circle (4.5pt);
+    \node[anchor=west, font=\fontsize{5.8}{6.8}\selectfont] at (9.14, 1.95*\dy) {Known prior ($\mathcal{O}_{K,S}$)};
+    \draw[fill=unknownG!80!white, draw=black!60, thin] (8.88, 1.28*\dy) circle (4.5pt);
+    \node[font=\fontsize{5.0}{5.5}\selectfont\bfseries, text=black!75] at (8.88, 1.28*\dy) {?};
+    \node[anchor=west, font=\fontsize{5.8}{6.8}\selectfont] at (9.14, 1.28*\dy) {Open prior};
+  \end{scope}
+
+  \begin{scope}[shift={(0, 0)}]
+    \node[anchor=west, font=\footnotesize\bfseries] at (-0.60, 5.02) {(b) Theorem~\ref{thm:ci-period}(i): all $n \ge 1$, $d \ge 3$ over all f.g.\ char-$0$ domains $A$};
+
+    \fill[ruledPrior!42!white] (-0.60, -0.40) rectangle (12.50, 0.28);
+    \fill[provedNow!10!white]  (-0.60, 0.28) rectangle (12.50, 4.72);
+    \draw[black!70, thin] (-0.60, -0.40) rectangle (12.50, 4.72);
+    \draw[black!75, thick] (-0.60, 0.28) -- (12.50, 0.28);
+    \draw[black!30, densely dashed] (8.55, -0.40) -- (8.55, 4.72);
+
+    \foreach \d/\yi in {2/0, 3/1, 4/2, 5/3, 6/4, 7/5}{
+      \node[anchor=east, font=\scriptsize] at (-0.70, \yi*\dy) {$d=\d$};
+    }
+    \foreach \n in {1,...,6}{
+      \node[anchor=north, font=\scriptsize] at ({(\n-1)*\dx}, -0.50) {$n=\n$};
+    }
+    \node[anchor=north, font=\scriptsize] at (8.05, -0.50) {$\cdots$};
+    \node[rotate=90, font=\scriptsize\bfseries] at (-1.85, 2.15) {Degree $d$};
+    \node[anchor=north, font=\footnotesize\bfseries] at (5.90, -0.92) {Hypersurface dimension $n = \dim X$ (continuing to all $n \ge 1$, $d \ge 3$)};
+
+    \foreach \n in {1,...,6}{
+      \fill[ruledPrior!75!white] ({(\n-1)*\dx-0.16}, -0.19) rectangle ({(\n-1)*\dx+0.16}, 0.13);
+      \fill[pattern=north east lines, pattern color=ruledNow!55!white] ({(\n-1)*\dx-0.16}, -0.19) rectangle ({(\n-1)*\dx+0.16}, 0.13);
+      \draw[black!75, thin] ({(\n-1)*\dx-0.16}, -0.19) rectangle ({(\n-1)*\dx+0.16}, 0.13);
+    }
+    \node[font=\footnotesize\bfseries, text=ruledNow!80!black] at (8.05, -0.03) {$\cdots$};
+    \node[anchor=west, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=ruledNow!80!black, align=left] at (8.70, -0.05) {Non-DM moduli ($d=2$,\\[-0.5pt]$\infty\;\Aut$; flag case \cite{JL15})};
+
+    \foreach \n in {1,...,6}{
+      \foreach \d/\yi in {3/1, 4/2, 5/3, 6/4, 7/5}{
+        \filldraw[fill=provedNow, draw=black!80, thin] ({(\n-1)*\dx}, \yi*\dy) circle (5.4pt);
+      }
+    }
+    \foreach \yi in {1,2,3,4,5}{
+      \node[font=\footnotesize\bfseries, text=provedNow!85!black] at (8.05, \yi*\dy) {$\cdots$};
+    }
+    \foreach \yi in {1,2,3,4,5}{
+      \filldraw[fill=provedPrior, draw=black!75, thin] (0, \yi*\dy) circle (5.4pt);
+    }
+    \foreach \n/\yi in {2/1, 2/2, 3/1, 3/2, 4/1, 5/1, 2/4}{
+      \filldraw[fill=provedPrior, draw=black!75, thin] ({(\n-1)*\dx}, \yi*\dy) circle (5.4pt);
+    }
+
+    \draw[line width=1.4pt, ruledNow] (0, 1*\dy) circle (7.6pt);
+    \node[anchor=south west, font=\fontsize{5.5}{6.3}\selectfont\bfseries, text=ruledNow!85!black, fill=white, fill opacity=0.96, text opacity=1, draw=ruledNow!60!black, thin, inner sep=1.2pt] at (0.38, 1*\dy+0.28) {$(1,3)$: Thm.~\ref{thm:nonnormal} ($p\!=\!3$)};
+    \draw[-stealth, thin, ruledNow!85!black] (0.42, 1*\dy+0.28) -- (0.20, 1*\dy+0.18);
+
+    \node[anchor=north, font=\fontsize{5.3}{6.1}\selectfont, text=black!85] at (1*\dx, 1*\dy-0.21) {6 skew lines (all $A$)};
+
+    \draw[line width=1.4pt, black] (2*\dx, 3*\dy) circle (7.6pt);
+    \node[anchor=south west, font=\fontsize{5.7}{6.5}\selectfont, text=black!90, fill=white, fill opacity=0.96, text opacity=1, draw=provedNow!75!black, inner sep=1.3pt] at (2*\dx+0.42, 3*\dy+0.29) {Quintic 3-folds $(3,5)$};
+    \draw[-stealth, thin, black!80] (2*\dx+0.46, 3*\dy+0.29) -- (2*\dx+0.22, 3*\dy+0.18);
+
+    \node[anchor=west, font=\fontsize{6.0}{7.3}\selectfont, text=black!90, fill=white, draw=provedNow!75!black, thin, inner sep=3.2pt, align=left] at (8.70, 3.85*\dy) {%
+      \textbf{All $(n, d)$ with $d \ge 3$}\\
+      (all f.g.\ char-$0$ domains $A$)\\[2pt]
+      {\fontsize{5.5}{6.4}\selectfont Macaulay--Griffiths (Lem.~\ref{lem:inf-torelli})}\\
+      {\fontsize{5.5}{6.4}\selectfont + Thm.~\ref{thm:ci-period}(ii)}%
+    };
+    \draw[fill=provedPrior, draw=black!75, thin] (8.88, 2.00*\dy) circle (4.5pt);
+    \node[anchor=west, font=\fontsize{5.8}{6.8}\selectfont] at (9.14, 2.00*\dy) {Prior (extended to all $A$)};
+    \draw[fill=provedNow, draw=black!80, thin] (8.88, 1.30*\dy) circle (4.5pt);
+    \node[anchor=west, font=\fontsize{5.8}{6.8}\selectfont] at (9.14, 1.30*\dy) {New in Theorem~\ref{thm:ci-period}(i)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Resolution of the Shafarevich conjecture on the $(n, d)$ lattice of smooth hypersurfaces $X \subset \mathbb{P}^{n+1}$ (complete-intersection type $(d; n)$; Theorem~\ref{thm:ci-period}(i), continuing identically to all $n \ge 1$, $d \ge 3$ and all non-quadric complete intersections $T \neq (2; n)$). \textbf{(a)}~Prior finiteness over rings of $S$-integers covered $n = 1$ \cite{Sha63,Fal83}, cubic surfaces $(2,3)$ \cite{Sch85}, K3 surfaces $(2,4)$ and cubic fourfolds $(4,3)$ \cite{And96}, Hodge-level-$1$ hypersurfaces $(3,3)$, $(3,4)$, and $(5,3)$ \cite{JL17a}, and sextic surfaces $(2,6)$ \cite{JL17b} (pale green), leaving all other $(n, d)$ with $d \ge 3$ open (grey~\textbf{?}). \textbf{(b)}~Every point with $d \ge 3$ holds over every finitely generated characteristic-zero domain $A$ (dark green) via Lemma~\ref{lem:inf-torelli} and the $6$-skew-lines cover for $(2, 3)$. Non-DM single quadrics $d = 2$ are handled via flag varieties \cite{JL15} (hatched pale red squares), and the red ring at $(1, 3)$ marks Theorem~\ref{thm:nonnormal}'s non-normal counterexample at characteristic $3$.}
+\label{fig:hypersurface-lattice}
+\end{figure}
+
+\needspace{5\baselineskip}
+\begin{lemma}[Classical infinitesimal Torelli for smooth hypersurfaces \cite{Gri69}]\label{lem:inf-torelli}
+Let $X \subset \mathbb{P}^{n+1}_{\mathbb{C}}$ be a smooth hypersurface of dimension $n \ge 1$ and degree $d \ge 3$ with $(n, d) \neq (2, 3)$. Then the differential of a local lift to the period domain of the period map of the middle primitive Hodge structure $H^n_{\mathrm{prim}}(X, \mathbb{Z})$ at $[X]$ is injective on the tangent space to the moduli stack $\mathcal{H}_{n, d}$ of smooth hypersurfaces of degree $d$ in $\mathbb{P}^{n+1}$.
+\end{lemma}
+
+By Griffiths's residue isomorphism \cite{Gri69,Voi03}, the period differential is multiplication by $J(f)_d$ inside the Artinian Gorenstein Jacobian ring $J(f)$ of socle degree $N = (n+2)(d-2)$; Macaulay's pairing and degree-$1$ generation reduce injectivity to finding an index $q \in \{0, \dots, n-1\}$ with $n + 2 \le (q+1)d \le (n+2)(d-1) - d$, which holds whenever $d \ge 3$ and $(n,d) \neq (2,3)$. Complete proofs of Lemma~\ref{lem:inf-torelli} and Theorem~\ref{thm:ci-period}\textup{(i)} appear in Appendix~\ref{app:ci-heights}.
+
+\subsection{Bounded-degree moduli height bounds}\label{sec:heights}
+
+Theorem~\ref{thm:ci-period}\textup{(iii)} follows directly from Theorem~\ref{thm:nf-induction} for $\mathcal{M}_{h, K}^{\mathrm{can}}$ and $\mathcal{M}_{h, K}^{\mathrm{DM}}$. For a stack $\mathcal{M}_{\mathcal{O}_{K, S}}$ with quasi-finite period map, lifting an integral point $x \in \mathcal{M}_{\mathcal{O}_{K, S}}(\mathcal{O}_{F, S_F})$ along the neat level-$p$ finite \'etale cover $\tau : \mathcal{M}(p) \to \mathcal{M}_{K_1}$ raises the field degree by at most $D_\tau = |\GL_{m_V}(\mathbb{Z}/p\mathbb{Z})|$ and shifts the root discriminant by at most an explicit constant $C_{S_0, D_\tau}$ from wild ramification at $S_0$ (Lemma~\ref{lem:disc-ram}); applying \cite[Theorem~B]{OAI-V} on the projective closures of the log-general-type components of $M(p)$ then gives $c\, h_H(\bar{x}) \le d(F) + C$. Complete details appear in Appendix~\ref{app:ci-heights}.
+
+\subsection{A non-normal plane-cubic counterexample}\label{sec:nonnormal}
+
+To show that neither normality of $A$ nor unramifiedness of the diagonal can be omitted in Theorems~\ref{thm:can}--\ref{thm:persistence}, we prove Theorem~\ref{thm:nonnormal} directly.
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonnormal}]
+Set $\widetilde{A} := \mathbb{Z}[1/2, s, t]$ and $A := \mathbb{Z}[1/2, s, 3t, t^2, t^3] \subset \widetilde{A}$. Then $A$ is a finitely generated characteristic-zero integral domain whose normalization in $\Frac(A) = \mathbb{Q}(s, t)$ is $\widetilde{A}$. Put $F(x, y, z) := y^2 z - x^3 + x z^2$, so $E := \{F = 0\} \subset \mathbb{P}^2_{\mathbb{Z}[1/2]}$ is a smooth elliptic curve of discriminant $64$. For each integer $i \ge 1$, consider the unipotent linear map $U_i(x, y, z) := (x + t s^i y,\, y + t s^i z,\, z)$, and let $X_i \subset \mathbb{P}^2_A$ be $F(U_i(x, y, z)) = 0$. Expanding in $t$ gives
+\[
+  F(U_i(x, y, z)) = (y^2 z - x^3 + x z^2) + 3 t s^i (y z^2 - x^2 y) + t^2 s^{2i} (z^3 - 3 x y^2) - t^3 s^{3i} y^3,
+\]
+whose coefficients all lie in $A$ because $3t, t^2, t^3 \in A$. Over $\widetilde{A}$, $U_i \in \GL_3(\widetilde{A})$ identifies $X_{i, \widetilde{A}} \xrightarrow{\sim} E_{\widetilde{A}}$; surjectivity of $\Spec \widetilde{A} \to \Spec A$ and monicity up to sign in $x$ make each $X_i \to \Spec A$ a smooth projective family of plane cubics.
+
+Suppose $\varphi : X_i \xrightarrow{\sim} X_j$ is an isomorphism of abstract $A$-schemes. Over $\widetilde{A}$, the composite $h_1 := U_j \circ \varphi_{\widetilde{A}} \circ U_i^{-1}$ is an $\widetilde{A}$-automorphism of $E_{\widetilde{A}}$. Because every morphism $\mathbb{A}^1_{\mathbb{Q}} \to E_{\mathbb{Q}}$ is constant and the pointed automorphism scheme of $E_{\mathbb{Q}}$ is finite \'etale, $h_1$ equals the pullback of its constant specialization $h_0 \in \Aut(E_{\mathbb{Z}[1/2]})$ at $s = t = 0$.
+
+Now reduce over the dual-number ring $\overline{R} := \widetilde{A} / (3, t^2) = \mathbb{F}_3[s, t]/(t^2)$. Since $3t, t^2, t^3 \in (3, t^2)$, the map $A \hookrightarrow \widetilde{A} \to \overline{R}$ factors through $\mathbb{F}_3[s]$, while $t \notin A$ stays nonzero in $\overline{R}$. Because $U_i$ and $U_j$ reduce to the identity at $t = 0$, $\varphi_{\overline{R}}$ is the constant reduction of $h_0$ extended trivially to $\overline{R}$. On the other hand, $U_i$ induces an infinitesimal global automorphism $\id + t s^i \partial$ of $E_{\mathbb{F}_3}$, where on $z = 1$ the global vector field $\partial(x) = y$, $\partial(y) = 1$ satisfies
+\[
+  \partial(y^2 - x^3 + x) = 2y - 3x^2 y + y = 3y(1 - x^2) \equiv 0 \pmod{3}
+\]
+and on $y = 1$ (with $u = x/y, w = z/y$) gives $\partial(u) = 1 - u w$, regular and nonzero at $(0:1:0)$. Comparing $t$-coefficients in $(h_1)_{\overline{R}} \circ U_i = U_j \circ \varphi_{\overline{R}}$ yields
+\[
+  s^i (h_0)_* \partial = s^j \partial
+\]
+in $H^0(E_{\mathbb{F}_3}, T_{E_{\mathbb{F}_3}}) \otimes_{\mathbb{F}_3} \mathbb{F}_3[s]$. Since $(h_0)_* \partial$ and $\partial$ are constant and nonzero, comparing $s$-degrees forces $i = j$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Concluding remarks}
+First, Theorems~\ref{thm:can} and~\ref{thm:min} assume that $\omega_{\mathcal{X}/A}$ is relatively ample (respectively, semi-ample on every geometric fiber, as used in Proposition~\ref{prop:uniform-embedding}). In dimension at least $2$, a smooth proper model over $\mathcal{O}_{K, S}$ with canonically polarized generic fiber can have special fibers with nef-and-big rather than ample canonical bundle, such as surfaces with $(-2)$-curves; extending finiteness to all such models requires separate mixed-characteristic control of canonical models. Second, while Theorem~\ref{thm:min} settles all polarized good minimal models via Theorem~\ref{thm:inertia-free}, for polarized strict Calabi--Yau manifolds (via contraction with the holomorphic volume form) and polarized hyperk\"ahler manifolds (via local Torelli) the moduli stacks also carry quasi-finite period maps, so those two cases follow independently from Section~\ref{sec:period-maps} and Proposition~\ref{prop:uniform-embedding} without \cite{CZ-V} or Theorem~\ref{thm:inertia-free}. Third, although \cite[Theorem~A]{OAI-V} determines an exceptional set at each stage, Theorems~\ref{thm:can}--\ref{thm:ci-period} give qualitative finiteness and linear discriminant height bounds without explicit upper bounds on $|\pi_0(\mathcal{M}(A))|$ or effective constants $c, C$. Finally, although Theorems~\ref{thm:stacky-vojta} and~\ref{thm:persistence} bypass Uniformizability Conjecture~1.6 and one-pointed geometric Shafarevich \cite[Conjectures~1.5 and~1.6]{JSZ24}, both geometric conjectures on $\mathcal{M}_h^{\mathrm{can}}$ and $\mathcal{M}_h^{\mathrm{DM}}$ remain open and of independent interest.
+
+\paragraph{Open questions}
+
+\begin{question}[Smooth proper models with non-ample or non-semi-ample special fibers]\label{oq:non-ample}
+Does finiteness of $K$-isomorphism classes in Theorem~\ref{thm:can} (resp.\ Theorem~\ref{thm:min}) hold for \emph{all} smooth proper morphisms $\mathcal{X} \to \Spec \mathcal{O}_{K, S}$ whose generic fiber $\mathcal{X}_K$ is canonically polarized (resp.\ a polarized minimal model with $H^0(T) = H^1(\mathcal{O}) = 0$) without assuming that $\omega_{\mathcal{X}_{\bar{s}}}$ remains ample (resp.\ semi-ample) on every geometric special fiber (for example, allowing surfaces of general type with $(-2)$-curves in positive characteristic)?
+\end{question}
+
+\begin{question}[Effective and quantitative Shafarevich counts for non-Shimura moduli stacks]\label{oq:effective}
+Can the qualitative finiteness of Theorems~\ref{thm:can}--\ref{thm:ci-period} be upgraded to explicit subexponential or polynomial-in-$\#S$ upper bounds on $|\pi_0(\mathcal{M}(\mathcal{O}_{K, S}))|$ for non-Shimura moduli stacks such as smooth quintic threefolds $\mathcal{H}_{3, 5}$ or canonically polarized surfaces of general type, extending the quantitative Shimura and K3 bounds of \cite{Goe26}?
+\end{question}
+
+\begin{question}[Positive-characteristic Matsusaka boundedness for non-liftable minimal models]\label{oq:matsusaka}
+Does a uniform very ampleness multiple $m = m(h)$ exist across all smooth polarized minimal models of Hilbert polynomial $h$ in arbitrary positive characteristic $p > p_0(h)$ in dimension $n \ge 3$ without assuming characteristic-zero liftability (as in Proposition~\ref{prop:uniform-embedding})?
+\end{question}
+
+
+\FloatBarrier
+\appendix
+
+\section{Local ramification bounds, compactification, hyperbolicity, and persistence}\label{app:hyp-pers}
+
+\begin{lemma}[Discriminant--ramification bound via Tate's trace formula]\label{lem:disc-ram}
+In the setting of the proof of Theorem~\ref{thm:stacky-vojta}, let $F/K$ be a finite extension of degree $[F : K] \le r$, let $y_0 \in Y_{T_0} \times_{T_0} \Spec F$ have residue field $L = \kappa(y_0)$ with $[L : F] \le D_\pi$, and let $y : \Spec \mathcal{O}_{L, S_{0, L}} \to Y_{T_0} \to \mathcal{Y}$ be the induced integral section avoiding $R$ on the generic fiber. Then
+\[
+  d(L) - d(F) \le h_R(y_L) + C_2,
+\]
+where $C_2 = C_{S_0, D_\pi} + C_R$ depends only on $\mathcal{Y}$, $\mathcal{X}_{\mathcal{O}_{K, S_0}}$, $\mathcal{R}$, $S_0$, and $D_\pi$. Moreover, for any finite extension $F'/F_1$ of degree at most $D$ unramified outside places above $S_0$, the wild-ramification contribution satisfies \eqref{eq:wild-ram} below with $D_\pi$ replaced by $D$.
+\end{lemma}
+
+\begin{proof}
+By transitivity of discriminants in the tower $L/F/\mathbb{Q}$,
+\begin{equation}\label{eq:disc-diff}
+  d(L) - d(F) = \frac{1}{[L : \mathbb{Q}]} \sum_{w \in M_L^0} \ord_w(\mathfrak{D}_{L/F}) \log \#\kappa(w),
+\end{equation}
+where $\mathfrak{D}_{L/F}$ is the relative different ideal of $\mathcal{O}_L/\mathcal{O}_F$. We split the sum into places $w \nmid S_0$ and places $w \mid S_0$.
+
+\begin{itemize}
+\item \emph{Places $w \nmid S_0$:} Fix a finite place $v \nmid S_0$ of $F$. Set $R_v := \mathcal{O}_{F, v}$, let $B_v := \mathcal{O}_L \otimes_{\mathcal{O}_F} R_v$ be the semilocal integral closure of $R_v$ in $L$ (with localizations $\mathcal{O}_{L, w}$ at $w \mid v$), and write $Y_{T_0, v} = \Spec C_v$. Since $C_v$ is a finite flat local complete intersection $R_v$-algebra, it is Gorenstein over $R_v$. By \cite[Appendix~F, Corollary~F.10]{Kun86} and \cite{SS75}, its K\"ahler different $\mathfrak{D}_K(C_v/R_v) = \Fitt_0(\Omega^1_{C_v/R_v})$ coincides with its Dedekind different $\mathfrak{D}_D(C_v/R_v)$. In terms of the trace-dual module $C_v^\vee := \{z \in C_v \otimes_{R_v} F : \Tr_{C_v/R_v}(z C_v) \subseteq R_v\}$, this means $\mathfrak{D}_K(C_v/R_v) \cdot C_v^\vee = C_v$.
+
+Because the generic fiber $Y_{T_0} \times_{T_0} \Spec F$ is finite \'etale over $F$, we have a canonical product decomposition $C_v \otimes_{R_v} F = L \times E'$. The projection $p_L : C_v \to L$ corresponds to $y_v : \Spec B_v \to \Spec C_v$, so it maps $C_v$ into $B_v$. Take any $z \in B_v^\vee := \{z \in L : \Tr_{L/F}(z B_v) \subseteq R_v\}$, and consider $(z, 0) \in L \times E'$. For every $c \in C_v$, we have $p_L(c) \in B_v$, so
+\[
+  \Tr_{C_v/R_v}\bigl((z, 0) \cdot c\bigr) = \Tr_{L/F}\bigl(z \cdot p_L(c)\bigr) \in R_v,
+\]
+which puts $(z, 0) \in C_v^\vee$. For any $\alpha \in \mathfrak{D}_K(C_v/R_v)$, it follows that $\alpha \cdot (z, 0) \in C_v$, so $p_L(\alpha) \cdot z \in p_L(C_v) \subseteq B_v$ for all $z \in B_v^\vee$. Hence $p_L(\alpha) \in (B_v^\vee)^{-1} = \mathfrak{D}_{B_v/R_v}$. Since $\mathfrak{D}_K(C_v/R_v) = \mathcal{O}_{Y_{T_0, v}}(-\mathcal{R}|_{Y_{T_0, v}})$ and $p_L$ is pullback along $y$, we get $y_v^* \mathcal{O}_{\mathcal{Y}}(-\mathcal{R}) \subseteq \mathfrak{D}_{B_v/R_v}$. Localizing at each maximal ideal $w \mid v$ yields
+\begin{equation}\label{eq:different-ord}
+  y^* \mathcal{O}_{\mathcal{Y}}(-\mathcal{R})_w \subseteq \mathfrak{D}_{L/F, w}, \qquad \text{hence} \qquad \ord_w(\mathfrak{D}_{L/F}) \le \ord_w(y^* \mathcal{R}).
+\end{equation}
+
+\item \emph{Places $w \mid S_0$:} Let $v$ be a finite place of $F$ lying over a finite place $v_0 \in S_0$ of $K$ above a rational prime $p$, with absolute ramification index $e_{v/p} = \ord_v(p)$. By Hilbert's formula and the standard wild-ramification bound \cite[Chapter~III, Proposition~13 and Remark~1]{Ser79}, for every $w \mid v$ with relative ramification index $e_{w/v} \le [L : F] \le D_\pi$, we have $\ord_w(e_{w/v}) = e_{w/v} e_{v/p} v_p(e_{w/v})$ and therefore
+\[
+  \ord_w(\mathfrak{D}_{L/F}) \le e_{w/v} - 1 + e_{w/v} e_{v/p} v_p(e_{w/v}) \le e_{w/v} e_{v/p} \bigl(1 + \log_p D_\pi\bigr).
+\]
+Summing over $w \mid v$ and $v \mid p$ using $\sum_{w \mid v} e_{w/v} f_{w/v} = [L : F]$ and $\sum_{v \mid p} e_{v/p} f_{v/p} = [F : \mathbb{Q}]$, we obtain
+\begin{equation}\label{eq:wild-ram}
+  \frac{1}{[L : \mathbb{Q}]} \sum_{\substack{w \mid S_0 \\ w \text{ finite}}} \ord_w(\mathfrak{D}_{L/F}) \log \#\kappa(w) \le \sum_{\substack{p \text{ rational prime} \\ \exists v_0 \in S_0,\, v_0 \mid p}} (1 + \log_p D_\pi) \log p =: C_{S_0, D_\pi},
+\end{equation}
+an absolute constant depending only on $S_0$ and $D_\pi$.
+\end{itemize}
+
+Finally, because $R$ is an effective Cartier divisor on the projective $K$-variety $Y$ with flat model $\mathcal{R}$ over $\mathcal{O}_{K, S_0}$ and $y_L \notin R$, the Weil height decomposition $h_R(y_L) = m_{S_0}(R, y_L) + N_{S_0}(\mathcal{R}, y)$ and lower boundedness of the proximity function $m_{S_0}(R, \cdot) \ge -C_R$ (since $R$ is effective; see \cite[Theorem~B.8.1(e)]{HS00}) yield
+\[
+  \frac{1}{[L : \mathbb{Q}]} \sum_{w \nmid S_0} \ord_w(y^* \mathcal{R}) \log \#\kappa(w) = N_{S_0}(\mathcal{R}, y) \le h_R(y_L) + C_R.
+\]
+Combining \eqref{eq:disc-diff}, \eqref{eq:different-ord}, and \eqref{eq:wild-ram} gives $d(L) - d(F) \le h_R(y_L) + C_2$ with $C_2 = C_{S_0, D_\pi} + C_R$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:univ-proj}]
+By Matsusaka's Big Theorem \cite{Mat72} and the rigidification $\mathcal{M}_{h, K}^{\mathrm{DM}} = \Pol_{h, K}^{\mathrm{DM}} \mathbin{\!/\!/\!} \mathbb{G}_m$ (see \cite{Vie95} and \cite[\S1.1]{JSZ24}), choose an integer $m = m(h) \ge 1$ such that for every geometric fiber $(X, \lambda)$ and every $k \ge m$, the $k$-th power of a representing ample line bundle is very ample with no higher cohomology. Set $N + 1 := h(m)$. Since $\mathbb{G}_m$-scaling inertia acts trivially on $X$ and on embeddings $X \hookrightarrow \mathbb{P}^N$ modulo $\PGL_{N+1}$, the universal family $f_{\mathrm{univ}} : \mathcal{U}_{\mathrm{univ}} \to \mathcal{M}_{h, K}^{\mathrm{DM}}$ admits a canonical closed immersion
+\[
+  \mathcal{U}_{\mathrm{univ}} \hookrightarrow \mathcal{P} \xrightarrow{\;p\;} \mathcal{M}_{h, K}^{\mathrm{DM}},
+\]
+where $p : \mathcal{P} \to \mathcal{M}_{h, K}^{\mathrm{DM}}$ is a Brauer--Severi scheme of relative dimension $N$.
+
+Because $p$ is smooth and proper of relative dimension $N$, its relative anticanonical bundle $\omega_{\mathcal{P}/\mathcal{M}_{h, K}^{\mathrm{DM}}}^\vee := \det(T_{\mathcal{P}/\mathcal{M}_{h, K}^{\mathrm{DM}}})$ is globally defined on $\mathcal{P}$ and restricts to $\mathcal{O}_{\mathbb{P}^N}(N + 1)$ on every geometric fiber. Hence it is $p$-relatively very ample with vanishing higher direct images, and $\mathcal{E} := p_*(\omega_{\mathcal{P}/\mathcal{M}_{h, K}^{\mathrm{DM}}}^\vee)$ is locally free on $\mathcal{M}_{h, K}^{\mathrm{DM}}$. The relative $(N + 1)$-Veronese map gives a global closed immersion
+\[
+  \mathcal{P} \hookrightarrow \mathbb{P}(\mathcal{E}) := \Proj(\mathrm{Sym}^\bullet \mathcal{E})
+\]
+in Grothendieck's convention. Restricting $\omega_{\mathcal{P}/\mathcal{M}_{h, K}^{\mathrm{DM}}}^\vee$ to $\mathcal{U}_{\mathrm{univ}}$ yields a global $f_{\mathrm{univ}}$-relatively very ample line bundle, so $f_{\mathrm{univ}}$ is projective and schematic.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:max-var}]
+Pass to a generically finite scheme atlas of $\mathcal{Z}$ as in \cite[\S1.3]{CZ-V}, and work on the dense open where fibers over coarse points are finite. By the countability criterion \cite[Introduction]{PS17}, maximal birational variation holds if for a very general point $t_0 \in \mathcal{Z}(\mathbb{C})$, at most countably many $t \in \mathcal{Z}(\mathbb{C})$ have fiber $X_t$ birational to $X_{t_0}$. Since $\mathcal{Z} \hookrightarrow \mathcal{M}_{h, \mathbb{C}}^{\mathrm{DM}}$ is a closed immersion, each polarized isomorphism class $(X, \lambda)$ appears at most once in $\pi_0(\mathcal{Z}(\mathbb{C}))$. It therefore suffices to fix a smooth projective complex variety $X_0$ with semi-ample canonical bundle and $H^1(X_0, \mathcal{O}_{X_0}) = 0$, and show that only countably many $(X, \lambda) \in \pi_0(\mathcal{M}_{h, \mathbb{C}}^{\mathrm{DM}}(\mathbb{C}))$ have $X$ birational to $X_0$.
+
+Let $\phi : X \dashrightarrow X_0$ be a birational map between smooth projective varieties with semi-ample (hence nef) canonical bundles. By the negativity lemma for minimal models \cite[Corollary~3.54]{KM98}, $\phi$ is an isomorphism in codimension one. Pushforward of Weil divisors thus yields an isomorphism
+\[
+  \phi_* : \Pic(X) \xrightarrow{\;\sim\;} \Pic(X_0)
+\]
+preserving global sections of all positive tensor powers. Set $D_0 := \phi_* \lambda \in \Pic(X_0)$. Then $X$ is recovered canonically as
+\[
+  X \cong \Proj \bigoplus_{m \ge 0} H^0\bigl(X_0, \mathcal{O}_{X_0}(m D_0)\bigr), \qquad \lambda = (\phi_*)^{-1}(D_0).
+\]
+Equivalently, passing to a Veronese subring generated in degree $1$ recovers $(X, \lambda^{\otimes m_0})$, which determines $\lambda$ up to the finite $m_0$-torsion of $\NS(X)$. Since $H^1(X_0, \mathcal{O}_{X_0}) = 0$, the Picard variety $\Pic^0(X_0)$ is trivial, so $\Pic(X_0) = \NS(X_0)$ is finitely generated and hence countable. At most countably many polarized isomorphism classes $(X, \lambda)$ can therefore be birational to $X_0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stacky-compact}]
+We construct $(\widetilde{\mathcal{Z}}, \mathcal{D})$ directly over $K$ and check~(2) after base change to $\mathbb{C}$, since bigness of a line bundle on a proper $K$-stack is checked on each connected component over $\mathbb{C}$.
+
+\emph{Case~1 ($\mathcal{M} = \mathcal{M}_{h, K}^{\mathrm{can}}$).} By Proposition~\ref{prop:moduli-can}(ii) (\cite[Theorem~8.1]{Kol23}, \cite{KP17}), $\mathcal{M}_{h, K}^{\mathrm{can}}$ embeds openly into the proper separated finite-type Deligne--Mumford stack $\overline{\mathcal{M}}_{n, v, K}^{\mathrm{KSBA}}$ of KSBA stable varieties of dimension $n$ and volume $v$ with empty boundary, whose coarse space $\overline{M}_{n, v, K}^{\mathrm{KSBA}}$ is projective. Let $\overline{\mathcal{Z}}_1 \subseteq \overline{\mathcal{M}}_{n, v, K}^{\mathrm{KSBA}}$ be the reduced closure of $\mathcal{Z}$, and let $\overline{\mathcal{Z}}$ be the reduced closure of the graph of $\mathcal{Z} \to \overline{Z}$ inside $\overline{\mathcal{Z}}_1 \times_K \overline{Z}$. Then $\overline{\mathcal{Z}}$ is a proper integral Deligne--Mumford stack containing $\mathcal{Z}$ densely, admitting a generically finite map to $\overline{\mathcal{M}}_{n, v, K}^{\mathrm{KSBA}}$, and carrying a projective coarse space proper and birational over $\overline{Z}$.
+
+Apply functorial resolution of Deligne--Mumford stacks in characteristic zero \cite{Tem12} (see also \cite{BM08}, \cite[Corollary~B]{CZ-K}) to $(\overline{\mathcal{Z}}, \overline{\mathcal{Z}} \setminus \mathcal{Z})$. This produces a projective representable birational morphism $\bar{\mu} : \widetilde{\mathcal{Z}} \to \overline{\mathcal{Z}}$ from a smooth proper integral Deligne--Mumford stack $\widetilde{\mathcal{Z}}$, with normal crossings boundary $\mathcal{D} := \bar{\mu}^{-1}(\overline{\mathcal{Z}} \setminus \mathcal{Z})_{\mathrm{red}}$, isomorphic over a dense open $\mathcal{Z}^\circ \subseteq \mathcal{Z}$. The connected component of $\overline{\mathcal{M}}_{n, v, K}^{\mathrm{KSBA}}$ containing $\overline{\mathcal{Z}}_1$ is a global quotient $[\mathrm{Hilb}_i / \PGL_{N_i+1}]$, and the composite $\widetilde{\mathcal{Z}} \to \overline{\mathcal{Z}} \to \overline{\mathcal{M}}_{n, v, K}^{\mathrm{KSBA}} \times_K \overline{Z}$ is representable, so $\widetilde{\mathcal{Z}}$ is again a global quotient stack with projective coarse space $\widetilde{Z}$. Restricting $\bar{\mu}$ to $\widetilde{\mathcal{Z}} \setminus \mathcal{D} = \bar{\mu}^{-1}(\mathcal{Z})$ gives a proper, representable, birational morphism
+\[
+  \mu : \widetilde{\mathcal{Z}} \setminus \mathcal{D} \longrightarrow \mathcal{Z},
+\]
+which proves~(1).
+
+For~(2), work on each connected component of $\widetilde{\mathcal{Z}}_{\mathbb{C}}$. The map $\widetilde{\mathcal{Z}}_{\mathbb{C}} \to \overline{\mathcal{Z}}_{1, \mathbb{C}} \hookrightarrow \overline{\mathcal{M}}_{n, v, \mathbb{C}}^{\mathrm{KSBA}}$ is generically finite, and the pulled-back universal KSBA family has smooth fibers and empty boundary over $\widetilde{\mathcal{Z}}_{\mathbb{C}} \setminus \mathcal{D}_{\mathbb{C}}$. By \cite[Theorem~A and Corollary~B]{CZ-K}, which need no generic-stabilizer restriction, $K_{\widetilde{\mathcal{Z}}_{\mathbb{C}}} + \mathcal{D}_{\mathbb{C}}$ is big on each component, so $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$ is big on $\widetilde{\mathcal{Z}}$.
+
+\emph{Case~2 ($\mathcal{M} = \mathcal{M}_{h, K}^{\mathrm{DM}}$).} By Proposition~\ref{prop:moduli-dm}, $\mathcal{Z}$ is a finite-type quotient stack embedded in $[\widetilde{\mathrm{Hilb}} / \PGL]$ with quasi-projective coarse space $Z \subseteq \overline{Z}$. By \cite[Theorem~5.3]{Kre09} (and \cite{Ryd11}, cf.\ \cite[Proposition~5.2]{AT}), $\mathcal{Z}$ embeds openly into a proper integral Deligne--Mumford global quotient stack $\overline{\mathcal{Z}}_1$. Applying Chow's lemma to its coarse space over $Z$ if needed and taking the reduced graph closure $\overline{\mathcal{Z}} \subseteq \overline{\mathcal{Z}}_1 \times_K \overline{Z}$ yields a proper integral Deligne--Mumford quotient stack whose coarse space is projective and maps to $\overline{Z}$. Functorial stacky resolution \cite{Tem12} of $(\overline{\mathcal{Z}}, \overline{\mathcal{Z}} \setminus \mathcal{Z})$ gives a projective representable birational map
+\[
+  \bar{\mu} : \widetilde{\mathcal{Z}} \longrightarrow \overline{\mathcal{Z}}
+\]
+from a smooth proper integral global quotient stack $\widetilde{\mathcal{Z}}$ with projective coarse space $\widetilde{Z}$ and normal crossings boundary $\mathcal{D} := \bar{\mu}^{-1}(\overline{\mathcal{Z}} \setminus \mathcal{Z})_{\mathrm{red}}$. This verifies~(1).
+
+To verify~(2), pull back $f_{\mathrm{univ}} : \mathcal{U}_{\mathrm{univ}} \to \mathcal{M}_{h, K}^{\mathrm{DM}}$ along $\mu : \widetilde{\mathcal{Z}} \setminus \mathcal{D} \to \mathcal{Z} \hookrightarrow \mathcal{M}_{h, K}^{\mathrm{DM}}$. By Lemma~\ref{lem:univ-proj}, this produces a smooth projective schematic morphism $f^\circ : \mathcal{U}^\circ \to \widetilde{\mathcal{Z}} \setminus \mathcal{D}$ with a global $f^\circ$-relatively very ample line bundle $\mathcal{L}^\circ$. Setting $\mathcal{E}^\circ := f^\circ_* \mathcal{L}^\circ$ gives a closed immersion
+\[
+  \mathcal{U}^\circ \hookrightarrow \mathbb{P}(\mathcal{E}^\circ) := \Proj(\mathrm{Sym}^\bullet \mathcal{E}^\circ).
+\]
+Because $\widetilde{\mathcal{Z}}$ is a global quotient stack, $\mathcal{E}^\circ$ extends to a coherent sheaf $\mathcal{E}$ on $\widetilde{\mathcal{Z}}$ \cite[Corollary~15.5]{LMB00}. Let $\overline{\mathcal{U}} \subseteq \mathbb{P}(\mathcal{E})$ be the scheme-theoretic closure of $\mathcal{U}^\circ$ over $\widetilde{\mathcal{Z}}$; this extends $f^\circ$ to a projective schematic morphism $\overline{\mathcal{U}} \to \widetilde{\mathcal{Z}}$. A divisible power of the relatively ample $\mathcal{O}(1)$ on $\overline{\mathcal{U}}$ descends to a relatively ample Cartier divisor on its coarse space (checked on fibers by finite pullback), so the coarse space of $\overline{\mathcal{U}}$ is projective over $\widetilde{Z}$.
+
+Applying functorial projective stacky resolution \cite{Tem12} to $\overline{\mathcal{U}}$ preserves these properties and yields a surjective schematic projective morphism
+\[
+  f : \mathcal{Y} \longrightarrow \widetilde{\mathcal{Z}}
+\]
+of smooth proper integral Deligne--Mumford global quotient stacks with projective coarse spaces, smooth over $\widetilde{\mathcal{Z}} \setminus \mathcal{D}$. Its fibers are connected by Stein factorization (from normality of $\widetilde{\mathcal{Z}}$ and geometric connectedness of the generic fiber), and its geometric generic fiber has semi-ample canonical bundle, so it is a good minimal model. By Lemma~\ref{lem:max-var}, on every connected component of $\widetilde{\mathcal{Z}}_{\mathbb{C}}$ we have $\Var(f_{\mathbb{C}}) = \dim \widetilde{\mathcal{Z}}_{\mathbb{C}}$. Theorem~\ref{thm:inertia-free} of Section~\ref{sec:inertia-free} (extending \cite[Theorem~A]{CZ-V} to arbitrary generic stabilizers) therefore shows that $K_{\widetilde{\mathcal{Z}}} + \mathcal{D}$ is big.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:inertia-free}]
+The zero-dimensional case is immediate. Perform the initial log resolutions of \cite[\S4]{CZ-V}, and let $\widetilde{X}$ be the resulting smooth proper global quotient base. As in \cite[\S4]{CZ-V}, it suffices to prove bigness after these blowups with reduced boundary. Resolving the main component of the pullback yields a family over $\widetilde{X}$ unchanged over the smooth locus away from the boundary. Normality of the base and geometric connectedness of the smooth generic fiber ensure connected fibers by Stein factorization. We replace \cite[Proposition~3.2]{CZ-V} directly: full generic generation is unnecessary for \mbox{\cite[\S\S4.1.1--4.1.3]{CZ-K}} when the total-space divisor is zero, so it suffices to build one nonzero section compatible with all later modifications.
+
+Invoke \cite[Proposition~1.5 and Lemmas~2.8--2.9]{CZ-V} alongside Kresch--Vistoli \cite[Theorem~1]{KV04}. Because $\widetilde{X}$ is a global quotient stack with projective coarse space, this supplies a finite flat cover
+\[
+  \tau : X' \longrightarrow \widetilde{X}
+\]
+from a smooth projective variety $X'$ without generic-inertia restriction; write $\deg \tau := \rank(\tau_* \mathcal{O}_{X'})$. Let $g : Z \to X'$ be the smooth model, $g' : Z' \to X'$ the mild model, and $\widetilde{\Delta}$ the reduced inverse image of $\Delta$. As in \cite[(3.3)]{CZ-V}, maximal variation after generically finite base change yields $v > 0$ such that the reflexive determinant of $E = g_* \omega_{Z/X'}^{\otimes v}$ is big. Set $b = \rank E > 0$. By \cite[Lemma~2.8(iv)]{CZ-V} (pulling back the norm along the coarse space, with no generic-inertia condition), there exist $N > 0$ and a line bundle $\lambda$ on $\widetilde{X}$ such that
+\[
+  (\det E)^N = \tau^* \lambda.
+\]
+Finite descent makes $\lambda$ big. Choose $q$ large enough that $\mathcal{A} := \lambda^q$ satisfies $\mathcal{A}(-\widetilde{\Delta})$ big, passing to a divisible power if needed.
+
+Set $s = b N q v$ and apply the $s$-fold fiber power of \cite[(2.17)]{CZ-V}, as in Steps~2--3 of \cite[Proposition~3.2]{CZ-V}. Antisymmetrization and \cite[Lemmas~2.8(ii) and~2.9(a),~(c)]{CZ-V} give
+\[
+  \tau^* \mathcal{A}^v = (\det E)^{N q v} \hookrightarrow (E^{\otimes s})^{\vee\vee} \simeq g'_{s*} \omega_{Z'_s/X'}^{\otimes v},
+\]
+where $Z'_s$ is the $s$-fold fiber power of $Z'$. This inclusion is defined where $E$ is locally free and extends by reflexivity. Write $u$ for the resulting nonzero section twisted by $\tau^* \mathcal{A}^{-v}$. No generation of $\tau_* \mathcal{O}_{X'}$ after twisting is needed.
+
+Let $p : \widetilde{Y}^{(s)} \to \widetilde{X}$ be the resolved power downstairs, and set $\mathcal{B} = \omega_{\widetilde{Y}^{(s)}/\widetilde{X}} \otimes p^* \mathcal{A}^{-1}$. For each $1 \le j \le \deg \tau$, apply the comparison inclusion \cite[Lemma~2.9(b)]{CZ-V} (after the mild-model identification \cite[Lemma~2.9(a),~(c)]{CZ-V}) and then the trace for $\tau$ to $u^j$. This produces
+\[
+  \sigma_j \in H^0\bigl(\widetilde{Y}^{(s)}, \mathcal{B}^{v j}\bigr)
+\]
+in the trace image of \cite[Remark~3.3, (3.11)]{CZ-V}. Here \cite[Lemma~2.9 and Proposition~3.4]{CZ-V} apply at each exponent $v j$ ($1 \le j \le \deg \tau$). Some $\sigma_j$ ($1 \le j \le \deg \tau$) is nonzero. Indeed, over a geometric generic point of $\widetilde{X}$, the cover $\tau$ is a disjoint union of $\deg \tau$ points, and the comparison is the canonical birational identification of pluricanonical forms on a common dense open of the smooth generic fiber, compatible with products. At the generic point of the integral geometric fiber of $p$, trivializing $\mathcal{B}$ turns the traces into the power sums of the values of $u$ on the $\deg \tau$ sheets. At least one sheet value is nonzero by dominance and our choice of $u$. If all power sums vanished, Newton's identities in characteristic zero would force every value to vanish. Because the sheets are taken over a geometric stack point, the stabilizer action is preserved.
+
+Fix a nonzero trace $\sigma_j$. For each further resolution in \cite[\S4.1.3]{CZ-K}, include the branch locus of $\tau$ among the extra divisors. The proof of \cite[Proposition~3.4, (3.13)--(3.15)]{CZ-V} applies verbatim to $\sigma_j$: pull $u^j$ back on the mild model via~(3.14), apply the comparison inclusion~(3.15), and take trace outside the codimension-two locus where the new cover is finite flat. This produces a regular section of the required power of the new relative bundle that agrees with $\sigma_j$ on the common dense open. The reduced inverse image $\widetilde{\Delta}_1$ is bounded by the full pullback of $\widetilde{\Delta}$, so the pullback of $\mathcal{A}$ twisted by $-\widetilde{\Delta}_1$ stays big. Only the trace-image property enters this lift.
+
+Replace $\sigma_j$ by a maximal root $\sigma_{\mathrm{root}}$ with $\sigma_j = \sigma_{\mathrm{root}}^a$ ($a \mid v j$). On every further modification above, the rational root satisfies a monic equation with regular right-hand side in any local trivialization. Since the new total space is normal, it extends regularly and agrees with $\sigma_{\mathrm{root}}$ on the common open. Any further root there would yield a rational (hence regular) root on the original stack. This checks the root condition and compatibility in \cite[\S\S4.1.2--4.1.3]{CZ-K}, including~(4.8), with zero total-space divisor.
+
+Now \cite[Theorems~4.13 and~5.1]{CZ-K} supply, after their further blowup, the logarithmic Higgs subsheaf with big first piece used in \cite[\S4]{CZ-V}, with Higgs poles only along the reduced boundary. By \cite[Theorem~B]{CZ-H}, a positive tensor power of the logarithmic cotangent bundle for that boundary contains a coherent subsheaf with big determinant. By \cite[Corollary~B]{CZ-P}, the log canonical bundle is big. All of these results hold on smooth proper integral Deligne--Mumford stacks with projective coarse space without any generic-stabilizer restriction, and bigness descends through the modifications as in \cite[\S4]{CZ-V}.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:persistence} (non-normal descent)]
+Geometric finiteness over $\overline{K}$, finiteness of represented $K$-classes, and finiteness of $A$-isomorphism classes for normal $A$ were proved in Section~\ref{sec:persistence}. It remains to prove descent from the normalization $\widetilde{A} = A^{\mathrm{norm}}$ to a possibly non-normal domain $A$ under finite unramified diagonal. Since $\widetilde{A}$ is a finite $A$-algebra, the normal case leaves only finitely many $\widetilde{A}$-isomorphism classes arising from $A$-objects. Fix one $\widetilde{A}$-object $b$, and for each $A$-object becoming isomorphic to $b$ over $\widetilde{A}$, choose an $\widetilde{A}$-isomorphism to $b$. This induces a descent isomorphism between the two pullbacks of $b$ to $\Spec(\widetilde{A} \otimes_A \widetilde{A})$. Because the $\Isom$ space over $\Spec(\widetilde{A} \otimes_A \widetilde{A})$ is finite and unramified, two sections agree on a clopen subscheme and are determined by one geometric point on each of the finitely many connected components of $\Spec(\widetilde{A} \otimes_A \widetilde{A})$. Only finitely many descent isomorphisms can occur.
+
+Two $A$-objects with the same descent isomorphism over $\widetilde{A} \otimes_A \widetilde{A}$ are isomorphic over $A$. Indeed, their induced $\widetilde{A}$-isomorphism is a section of their finite unramified $\Isom$ scheme $I \to \Spec A$ over $\widetilde{A}$ whose two pullbacks to $\Spec(\widetilde{A} \otimes_A \widetilde{A})$ coincide. Pass to a strict Henselization $R$ of $A$ at a prime ideal. Since $I_R \to \Spec R$ is finite and unramified, the residue extensions on its closed fiber are finite separable and thus trivial over the separably closed residue field of $R$. The Henselian decomposition and Nakayama's lemma therefore write
+\[
+  I_R = \bigsqcup_\alpha V_\alpha
+\]
+as a finite disjoint union of closed subschemes $V_\alpha \subseteq \Spec R$.
+
+All closed points of $\Spec(\widetilde{A} \otimes_A R)$ map into the same component $V_\alpha$ of $I_R$, because the two pullbacks coincide on pairs of geometric closed points over the closed point of $R$. Every nonempty clopen subset of a finite scheme over a local ring meets the closed fiber, so the entire $\widetilde{A} \otimes_A R$-section factors through one closed subscheme $V \subseteq \Spec R$. Since $A \hookrightarrow \widetilde{A}$ is injective and strict Henselization is flat,
+\[
+  R \hookrightarrow \widetilde{A} \otimes_A R
+\]
+is injective, which forces $V = \Spec R$ and supplies the desired section over $R$. By finite presentation, these sections and their agreement over $\widetilde{A}$ descend \'etale locally over $A$; they agree on \'etale overlaps by schematic dominance after flat base change and separatedness of $I \to \Spec A$. No flatness of $A \hookrightarrow \widetilde{A}$ is required, and finiteness over $A$ follows.
+\end{proof}
+
+\paragraph{Verification of the degree hypothesis~(2) for $\mathcal{M}_h^{\mathrm{can}}$ and $\mathcal{M}_h^{\mathrm{DM}}$}
+A polarization is a section of the relative fppf Picard sheaf that is ample on fibers. On a smooth complex curve $C$, the Brauer group vanishes by Tsen's theorem and regularity, so the Leray spectral sequence lifts every relative polarization class to a global line bundle. We rigidify $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$ by scalar automorphisms as in \cite[\S1]{JSZ24} and \cite[\S3]{JLM22}, whereas $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{can}}$ already carries the canonical bundle $\omega_{\mathcal{X}/S}$.
+
+For a fixed ordinary Hilbert polynomial $h$, only finitely many double Hilbert polynomials
+\[
+  (\alpha, \beta) \longmapsto \chi\bigl(X, \omega_X^{\otimes \alpha} \otimes L^{\otimes \beta}\bigr)
+\]
+occur among smooth polarized fibers in characteristic zero. Indeed, Matsusaka's theorem \cite{Mat72} embeds all fibers via a single power $L^{\otimes m}$ with no higher cohomology; on the smooth locus of the resulting finite-type Hilbert scheme, the values with $m \mid \beta$ are locally constant by flatness and determine the bivariate polynomial.
+
+Work on each double-polynomial piece with Viehweg's quasi-projective coarse space $M_{\mathrm{AT}}$ \cite[Definition-Theorem~2.13 and (2.6.1)]{AT}, which parametrizes polarizations modulo $\Pic^\tau$. Because $H^1(X, \mathcal{O}_X) = 0$, the sheaf $\Pic^\tau_{\mathcal{X}/S} = \NS(\mathcal{X}/S)_{\mathrm{tors}}$ is finite \'etale in characteristic zero. The forgetful stack morphism $\mathcal{M}_{h, \mathbb{Q}}^{\mathrm{DM}} \to \mathcal{M}_{\mathrm{AT}}$ is therefore finite \'etale, so the induced coarse morphism
+\[
+  \pi : M_{h, \mathbb{Q}}^{\mathrm{DM}} \longrightarrow M_{\mathrm{AT}}
+\]
+is proper and quasi-finite, hence finite. Choosing a projective compactification $\overline{M}_{h, \mathbb{Q}}^{\mathrm{DM}}$ with a finite morphism $\bar{\pi} : \overline{M}_{h, \mathbb{Q}}^{\mathrm{DM}} \to \overline{M}_{\mathrm{AT}}$ pulls back any ample bundle $H_{\mathrm{AT}}$ on $\overline{M}_{\mathrm{AT}}$ to an ample bundle $\bar{\pi}^* H_{\mathrm{AT}}$. Both quasi-projectivity of $M_{h, \mathbb{Q}}^{\mathrm{DM}}$ (Proposition~\ref{prop:moduli-dm}) and degree boundedness in $M_{h, \mathbb{Q}}^{\mathrm{DM}} \hookrightarrow \mathbb{P}^{N'}$ thus follow from degree boundedness in $M_{\mathrm{AT}} \hookrightarrow \mathbb{P}^N$. It suffices to verify Hypothesis~(2) for maps into $M_{\mathrm{AT}}$.
+
+On a fixed smooth connected affine complex curve $C$, any non-constant coarse map $C \to M_{\mathbb{C}}$ from an object of $\mathcal{M}(C)$ comes from a maximally varying family ($\Var(f) = 1$). Indeed, if a family of smooth good minimal models over $C$ had $\Var(f) = 0$, then after generically finite base change it would become trivial on a dense open of $C$ by \cite[Definition-Theorem~6.2 and Observation~6.3]{AT}. The canonical polarization $\omega$ is then constant, and when $H^1(X, \mathcal{O}_X) = 0$ the discrete Picard scheme makes the polarization locally constant on the connected open; hence the coarse map is constant.
+
+By Ascher and Taji \cite[Proposition~5.3 and Definition~3.6]{AT}, there exist a finite-type complex parameter scheme $W$ and a morphism $W \times C \to M_{\mathbb{C}}$ whose fibers contain all maximally varying coarse maps $C \to M_{\mathbb{C}}$. Their degrees in any locally closed embedding $M_{\mathbb{C}} \hookrightarrow \mathbb{P}^N_{\mathbb{C}}$ are bounded. On each reduced integral component of $W$, the map of the generic curve extends across $\overline{C} \setminus C$ by properness. This extension spreads to $\overline{C}$ over a dense open of that component, agrees with the original map on $C$ by separatedness, and has locally constant degree there. Noetherian induction on the complement yields a finite bound $d$, while constant maps have degree zero. This verifies Hypothesis~(2) of Theorem~\ref{thm:persistence} for both $\mathcal{M}_h^{\mathrm{can}}$ and $\mathcal{M}_h^{\mathrm{DM}}$.
+
+\section{Proof of uniform mixed-characteristic embeddings and completion of Theorems~\ref{thm:can} and~\ref{thm:min}}\label{app:uniform-emb}
+
+\begin{lemma}[Extension of polarized isomorphisms across excluded places]\label{lem:excl-places}
+Let $K$ be a number field and let $S \subseteq S_0$ be finite sets of places of $K$ containing all archimedean places. Let $x_1, x_2$ be two smooth models over $\mathcal{O}_{K, S}$ in Case~1 or Case~2 of Theorem~\ref{thm:nf-induction} whose generic fibers over $K$ are isomorphic via $\phi_K : x_{1, K} \xrightarrow{\sim} x_{2, K}$. Then $\phi_K$ extends uniquely to a polarized isomorphism over $\mathcal{O}_{K, S}$. In particular, restriction from $\mathcal{O}_{K, S}$-isomorphism classes to $\mathcal{O}_{K, S_0}$-isomorphism classes is injective.
+\end{lemma}
+
+\begin{proof}
+At each finite place $v \notin S$, set $R := \mathcal{O}_{K, v}$ and let $R \hookrightarrow \widetilde{R}$ be the completion of its strict Henselization. Because $\kappa(v)$ is finite, $\widetilde{R}$ is a complete discrete valuation ring with algebraically closed residue field $\overline{\kappa}$, faithfully flat over $R$. Over $\widetilde{R}$, smooth proper models have sections by Hensel's lemma and $H^2_{\mathrm{\acute{e}t}}(\Spec \widetilde{R}, \mathbb{G}_m) = \Br(\overline{\kappa}) = 0$, so every relative polarization class $\lambda \in \Pic_{\mathcal{X}_i/\widetilde{R}}(\widetilde{R})$ lifts to a relatively ample line bundle $\mathcal{L}_i$. Every geometric special fiber has ample (Case~1) or semi-ample (Case~2) canonical bundle and is therefore non-ruled: a smooth ruled variety carries a covering family of rational curves on which $K_X$ has negative degree, contradicting nefness of $K_X$. By Matsusaka--Mumford \cite[Theorem~2]{MM64}, $\phi_K$ extends uniquely to a polarized isomorphism over $\widetilde{R}$. Because $\widetilde{R} \otimes_R \widetilde{R}$ is $R$-flat and hence $R$-torsion-free, the two pullbacks to $\Spec(\widetilde{R} \otimes_R \widetilde{R})$ agree by separatedness of $\mathcal{X}_2/R$ and agreement over $K$. Faithfully flat descent along $R \hookrightarrow \widetilde{R}$ then descends this isomorphism uniquely to $R = \mathcal{O}_{K, v}$. Because $\phi_K$ spreads to an isomorphism over a dense open subscheme of $\Spec \mathcal{O}_{K, S}$, gluing the unique local extensions at the finitely many remaining closed points $v \notin S$ yields a unique polarized isomorphism over $\mathcal{O}_{K, S}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:uniform-embedding}]
+First pass to a complete discrete valuation ring with algebraically closed residue field without changing the value group. For a closed point with finite (hence perfect) residue field, the completion of the strict Henselization suffices. For a general, possibly imperfect residue field, enlarge it to its algebraic closure by a transfinite sequence of simple finite algebraic extensions. At each successor step, lift the monic minimal polynomial of the adjoined residue element to a monic polynomial $P(T)$ over the discrete valuation ring $R_0$. Because $P(T)$ is irreducible modulo the uniformizer $\varpi$, the quotient $R_0[T]/(P(T))$ is a local finite free domain over $R_0$ with maximal ideal $(\varpi)$, hence a discrete valuation ring with uniformizer $\varpi$, covering purely inseparable residue extensions uniformly. At limit stages, the directed union stays a discrete valuation ring with value group $\mathbb{Z}$ and uniformizer $\varpi$. Completing afterward yields a complete discrete valuation ring $R$ with algebraically closed residue field $k$ and fraction field $F := \Frac(R)$. Over $R$, any relative Picard class lifts to a line bundle by \'etale-local representability (or Hensel's lemma and $\Br(k) = 0$).
+
+Next construct a finite list of characteristic-zero degenerations. By Matsusaka boundedness \cite{Mat72} and open-and-closedness of semiampleness of $K_X$ \cite[Corollary~1.2]{LRW}, all geometric generic fibers belong to a finite-type polarized family over $\mathbb{Q}$ with semi-ample canonical bundle. Stratify this locus into finitely many smooth integral parameter varieties $U$ with projective polarized families, after finite extensions $E/\mathbb{Q}$ if needed. Since the generic point of each $U$ has semi-ample canonical bundle, the closed loci $h^0(a K) > 0$ cover all generic points; taking a common multiple gives one integer $a > 0$ with $h^0(a K) > 0$ on every geometric generic fiber. By Matsusaka boundedness, fix also $l > 0$ such that $h^0(L^{\otimes l t}) = h(l t) > 0$ for all $t \ge 1$.
+
+Compactify each family projectively over a projective compactification of its base, and apply projective semistable reduction by alteration \cite[Theorem~4.7 and the remark after Theorem~4.8]{ALT}. After a proper generically finite base change, we obtain a projective semistable model $Y \to B$ with simple normal crossings structures, birational to the pulled-back family and smooth over a dense open of $B$. Let $B_{\mathrm{bad}} \subsetneq B$ be the locus where the model fails to be smooth or birational to the original fibers. Because $B \to \overline{U}$ is proper and $\dim B_{\mathrm{bad}} < \dim B$, its image in $U$ is a proper closed subset. Shrinking $U$ to the open complement and repeating by Noetherian induction produces finitely many projective semistable families $Y \to B$. Fix a relatively very ample divisor $H_Y$ on each $Y/B$. On the smooth opens, constancy on connected flat strata bounds the mixed intersection numbers by a single constant $b$:
+\[
+  H_Y^{n-1} \cdot \phi^*(L^{\otimes l}) \le b.
+\]
+
+Spread this finite list over $\mathbb{Z}[1/N_1]$ for an integer $N_1 > 0$ divisible by the discriminants of the number fields $E/\mathbb{Q}$ above, so each $\mathcal{O}_E[1/N_1]$ is finite \'etale over $\mathbb{Z}[1/N_1]$ and maps into $R$ after a finite extension of $R$. Properness, projectivity, and the local semistable equations also spread after inverting finitely many primes: near a boundary point, up to additional smooth coordinates, the local equations of $Y \to B$ take the form
+\[
+  \prod_{j=1}^{r_i} z_{ij} = t_i
+\]
+for distinct boundary parameters $t_i$ on $B$ with disjoint variable blocks \cite[\S4, preceding Theorem~4.5]{ALT}. Simple normal crossings lets us choose individual branch equations Zariski locally, so the geometric fiber components are smooth projective varieties forming a bounded family with global branch labels preventing self-intersections.
+
+Take a smooth polarized family $(\mathcal{X}, \mathcal{L})$ over a mixed-characteristic discrete valuation ring $R$ of residue characteristic $p \nmid N_1$. After a finite extension of $R$ (keeping the base-changed family smooth and writing $F := \Frac(R)$ with uniformizer $\varpi$), lift the generic parameter point to $B$ and extend it to $B(R)$ by properness. This yields a proper model $Y_R \to \Spec R$ whose generic fiber is birational to $\mathcal{X}_F$. Since the generic point avoids the base boundary, the local equations at the closed fiber read
+\[
+  \prod_{j=1}^{r_i} z_{ij} = \varpi^{e_i}
+\]
+for positive integers $e_i$, up to units.
+
+We now locate a non-ruled component of the special fiber. Let $v$ be the divisorial valuation of $X = \mathcal{X}_k$ in $\mathcal{X}$, so $v(\varpi) = 1$ with residue field $k(X)$. We claim that the center of $v$ on $Y_R$ is the generic point of an irreducible component $V \subseteq Y_k$ with $k(V) = k(X)$.
+
+First, whenever $v$ has center on a smooth $R$-scheme birational to $\mathcal{X}$, its center must be generic in a special component. Otherwise, on a neighborhood where the center is smooth of positive codimension $c$ in the special fiber, pick local lifts $y_1, \dots, y_c$ of normal parameters. On the blowup along the center, $v$ centers on the chart adjoining $y_i/\varpi$ (since $v(y_i) \ge 1$), which is smooth over $R$ with special fiber locally an affine $c$-space over the old center. By coordinate substitution, the order along $X$ of the relative Jacobian determinant drops by $c$ at each blowup while staying finite and nonnegative. After finitely many blowups, $v$ becomes generic in a special component, where the two discrete valuation rings coincide. If any blowup occurred, the affine bundle structure would make $k(X)$ ruled, which contradicts the existence of a nonzero pluricanonical form on $X$ from semiampleness of $K_X$.
+
+Now examine the center of $v$ on $Y_R$. Retain only the $r'_i \le r_i$ vanishing factors in $\prod_{j=1}^{r_i} z_{ij} = \varpi^{e_i}$, and absorb the nonvanishing factors and the unit in $t_i = \varpi^{e_i} \varepsilon_i$ into one unit $\varepsilon'_i$. Set $a_{ij} := v(z_{ij}) \ge 1$, so $\sum_{j=1}^{r'_i} a_{ij} = e_i$, and write
+\[
+  z_{ij} = \varpi^{a_{ij}} u_{ij}, \qquad \prod_{j=1}^{r'_i} u_{ij} = 1,
+\]
+with each $u_{ij}$ invertible (absorbing $\varepsilon'_i$ into $u_{i1}$). In the characteristic-zero semistable chart, the branch and remaining base parameters have independent differentials, and this smoothness spreads across the finitely many charts. Base changing this monomial chart along the trait gives a birational chart smooth over $R$ containing the center of $v$, whose special fiber is locally the product of the intersection stratum with a split torus of dimension $\sum_i (r'_i - 1)$. By the smooth-chart claim above, $v$ is generic in this product. A positive torus dimension again contradicts non-ruledness of $X$, so $r'_i = 1$ for every $i$. Thus $Y_R$ is smooth at the center, which is the generic point of a component $V \subseteq Y_k$ with $k(V) = k(X)$.
+
+Track the polarization and pluricanonical sections along the induced birational map $\phi : V \dashrightarrow X$ over $k$. The closure of the generic graph in $Y_R \times_R \mathcal{X}$ is flat over $R$. By equality of valuation rings, its special cycle contains the graph of $\phi$ with positive multiplicity, and all other components contribute nonnegatively to the mixed intersection degree with pullbacks of the nef classes $H_Y$ and $L^{\otimes l}$. Constancy in a flat projective family yields
+\[
+  H_Y^{n-1} \cdot D_V \le b, \qquad \mathcal{O}_V(D_V) = \phi^* L^{\otimes l},
+\]
+where $\phi^* L^{\otimes l}$ is pulled back on the domain of $\phi$ and extended across codimension two on smooth $V$. Pulling back a nonzero section of $L^{\otimes l}$, guaranteed by upper semicontinuity from characteristic zero, lets us take $D_V$ effective.
+
+No prime divisor $E_0 \subset X$ is contracted by $\phi^{-1} : X \dashrightarrow V$. Suppose instead that $\phi^{-1}$ maps $E_0$ into a subvariety $W_0 \subset V$ of dimension at most $n - 2$. Since $K_X$ is semi-ample, choose $a_X > 0$ so that $a_X K_X$ is basepoint-free, and take $\omega \in H^0(X, \omega_X^{\otimes a_X})$ nonvanishing at the generic point $\xi_{E_0}$ of $E_0$. Because $V$ is smooth and $X$ is proper, $\phi^* \omega$ extends across codimension two to $\eta \in H^0(V, \omega_V^{\otimes a_X})$ with $(\phi^{-1})^* \eta = \omega$ rationally. Since $\phi^{-1}$ is defined at $\xi_{E_0}$ and $k$ is algebraically closed, $d(\phi^{-1})_{\xi_{E_0}}$ maps $T_{E_0, \xi_{E_0}}$ into a space of dimension at most $n - 2$. Hence $\rk(d(\phi^{-1})_{\xi_{E_0}}) \le n - 1$ and $\det(d\phi^{-1}) = 0$ at $\xi_{E_0}$. Then $(\phi^{-1})^* \eta$ vanishes at $\xi_{E_0}$, which contradicts $\omega(\xi_{E_0}) \neq 0$. Pullback therefore induces graded-ring identifications
+\[
+  H^0(X, i K_X + j l L) = H^0(V, i K_V + j D_V) \qquad \forall\, i, j \ge 0.
+\]
+Indeed, regular sections on $X$ pull back across codimension two on $V$, while every prime divisor on $X$ has the same divisorial valuation on $V$; this gives the reverse inclusion.
+
+Finally, recover the smooth model in bounded families via characteristic-zero \cite{BCHM}. The pairs $(V, D_V)$ lie in a finite-type family over a localization of $\mathbb{Z}$: a finite linear projection of each embedded $V$ to $\mathbb{P}^n$ pushes $D_V$ forward to a hypersurface of degree at most $b$ whose pullback contains $D_V$ with multiplicities. Generic splitting of prime components and Noetherian induction place the subdivisors $D_V$ into finitely many flat families of relative Cartier divisors on smooth fibers; equivalently, effective Cartier divisors of $H_Y$-degree at most $b$ form a bounded Chow or Hilbert family of finite type over $\mathbb{Z}[1/N_1]$.
+
+Take the reduced closure in this parameter space of all occurring pairs $(V, D_V)$, and discard vertical components by excluding finitely many primes. On the characteristic-zero geometric generic fiber of each remaining horizontal component, the closed conditions
+\[
+  h^0(V, t D_V) \ge h(l t) \quad (t \ge 1), \qquad h^0(V, a K_V) > 0
+\]
+hold on occurring points by the graded-ring identification and semicontinuity, hence on the closure. Thus $D_V$ is big and $K_V$ is pseudoeffective. Choose a small rational $\epsilon > 0$ so that the smooth characteristic-zero generic pair $(V, \epsilon D_V)$ is klt with big log canonical divisor $K_V + \epsilon D_V$. By Birkar--Cascini--Hacon--McKernan \cite[Theorem~1.2]{BCHM} in characteristic zero, $(V, \epsilon D_V)$ admits a log canonical model $Z$. On a common smooth projective resolution $\pi_V : W \to V$, $\pi_Z : W \to Z$, clearing denominators yields
+\[
+  \pi_V^* m_0(K_V + \epsilon D_V) \sim \pi_Z^* J + E,
+\]
+with $J$ ample Cartier on $Z$, $E$ effective and $\pi_Z$-exceptional, and $m_0 \epsilon \in \mathbb{Z}_{>0}$.
+
+After a finite base extension, spread this diagram over a dense open of the parameter component. By generic flatness and upper semicontinuity of fiber dimension, we keep $W$ and $V$ smooth, $Z$ geometrically normal, both arrows fiberwise birational, $J$ ample, and the images of components of $E$ of codimension at least two. On every geometric fiber over this open, normality of $Z$ yields
+\[
+  (\pi_Z)_* \mathcal{O}_W(t E) = \mathcal{O}_Z \qquad (t \ge 0),
+\]
+so the section ring of $m_0(K_V + \epsilon D_V)$ coincides with that of $J$. At every occurring point in this open, our graded-ring identification equates
+\[
+  \bigoplus_{t \ge 0} H^0(Z, t J) \cong \bigoplus_{t \ge 0} H^0\bigl(X, t(m_0 K_X + m_0 \epsilon l L)\bigr).
+\]
+Pass to a uniform divisible Veronese multiple $r_0$ across the bounded family of $(Z, J)$, and replace $(m_0, J)$ by $(r_0 m_0, r_0 J)$ so both rings are generated in degree $1$ and $\mathcal{O}_{\Proj}(1)$ recovers the ample bundle at power $1$. This yields an isomorphism $Z \xrightarrow{\sim} X$ that identifies $J$ with $m_0 K_X + m_0 \epsilon l L$, and hence
+\[
+  J - m_0 K_Z \cong m_0 \epsilon l L.
+\]
+On the open locus where $Z$ is smooth and $J - m_0 K_Z$ is ample, a fixed positive power of $L$ lies in a bounded polarized family. We repeat by Noetherian induction on the reduced closure of occurring points in the closed complement, discarding finitely many further vertical primes, to cover all occurring pairs $(X, L)$ in finitely many bounded polarized families. Relative very ampleness and relative Serre vanishing on these families then yield the uniform multiple $m$ and excluded integer $N$.
+\end{proof}
+
+\begin{proof}[Completion of the proofs of Theorems~\ref{thm:can} and~\ref{thm:min}]
+Let $(\mathcal{X}, \lambda) \to \Spec A$ be a smooth polarized family over a finitely generated characteristic-zero integral domain $A$ with relative polarization class $\lambda \in \Pic_{\mathcal{X}/A}(A)$ and semi-ample canonical bundle on every geometric fiber. Every closed point of $\Spec A$ is dominated by a mixed-characteristic discrete valuation ring whose generic point maps to $\Spec K$, obtained from a prime exceptional divisor of the normalized blowup at that point (or from the normalization in dimension one). Applying Proposition~\ref{prop:uniform-embedding} across all closed points of $\Spec A[1/N]$ gives one divisible integer $m$ such that $L^{\otimes m}$ is very ample with no higher cohomology on every closed fiber of $\mathcal{X}_{A[1/N]}$. Since this condition is Zariski open and $\Spec A[1/N]$ is Jacobson, it holds on every geometric fiber over $\Spec A[1/N]$.
+
+By cohomology and base change, complete linear systems yield a relative projective embedding \'etale- or fppf-locally on $\Spec A[1/N]$. Retaining the original polarization class means recording equality of the hyperplane class with $\omega^{\otimes m}$ in Theorem~\ref{thm:can}, or recording an $m$-th root of the hyperplane class in the relative Picard sheaf in Theorem~\ref{thm:min}. After inverting $m$, this root choice is a finite-type torsor condition over the Hilbert scheme: any two roots differ by $m$-torsion, the $m$-torsion sheaf is finite \'etale by Kummer theory and smooth proper base change, and the obstruction in $R^2 f_* \mu_m$ has open-and-closed vanishing locus.
+
+Rigidifying by scalar automorphisms and inverting finitely many further primes to spread separatedness from $\mathbb{Q}$ gives a single finite-type separated quotient presentation over $\mathbb{Z}[1/N'(h)]$:
+\begin{itemize}
+\item In \emph{Theorem~\ref{thm:can}}, we use $\omega$ itself on the open locus where it is ample. On the Hilbert charts, the closed locus where $H^0(T) \neq 0$ is empty over $\mathbb{Q}$, hence vertical; its constructible image in $\Spec \mathbb{Z}$ misses the generic point and disappears after inverting finitely many primes, giving an unramified diagonal over $\mathbb{Z}[1/N'(h)]$.
+\item In \emph{Theorem~\ref{thm:min}}, on the locally Noetherian characteristic-zero parameter space of smooth projective fibers, the locus $h^1(\mathcal{O}) = 0$ is open and closed by Hodge theory (tested on normalizations of irreducible curves in its reduction), and the semi-ample locus is open and closed by \cite[Corollary~1.2]{LRW}. Where $h^1(\mathcal{O}) = 0$ and $K$ is semi-ample in characteristic zero, $H^0(T) = 0$ holds automatically: the connected automorphism group fixes the discrete polarization class, and the polarized automorphism group is finite \cite[\S1]{JSZ24}, so its Lie algebra vanishes. Spreading this open-and-closed locus over $\mathbb{Z}[1/N'(h)]$, the closed locus where $H^0(T) \neq 0$ or $H^1(\mathcal{O}) \neq 0$ is vertical and removed by inverting finitely many primes. Even when $H^0(T) = H^1(\mathcal{O}) = 0$ is assumed only on the generic fiber (with semi-ample $K$ on every geometric fiber), both vanishings therefore hold over $A[1/N'(h)]$, placing every family into this single separated finite-type Deligne--Mumford spread $\mathcal{M}_h$.
+\end{itemize}
+
+By Theorem~\ref{thm:nf-induction}(2), Hypothesis~(1) of Theorem~\ref{thm:persistence} holds for $\mathcal{M}_h$; by Appendix~\ref{app:hyp-pers}, Hypothesis~(2) of Theorem~\ref{thm:persistence} holds for $\mathcal{M}_h$. Theorem~\ref{thm:persistence} then yields finiteness of represented $K$-isomorphism classes for every finitely generated characteristic-zero domain $A$.
+
+Finally, we recover finiteness of actual $A$-isomorphism classes across the primes dividing $N'(h)$:
+\begin{itemize}
+\item When \emph{$A$ is normal}, geometric special fibers are non-ruled because $K_X$ is ample or semi-ample. Locally in the fppf topology, the polarized $\Isom$ scheme between two smooth models is a closed subscheme of a $\PGL$-transporter preserving the polarization class (closed by separatedness of $\Pic_{\mathcal{X}/A}$), hence affine; Matsusaka--Mumford \cite[Theorem~2]{MM64} makes it finite over $A$. Over a normal domain $A$, the closure of a generic $K$-section inside a finite $A$-scheme is finite birational over $\Spec A$ and thus equals $\Spec A$. Restriction from $A$-isomorphism classes to $K$-isomorphism classes is therefore injective, giving finiteness over $A$.
+\item When \emph{$A$ is possibly non-normal} and the $\Isom$ schemes are \emph{finite and unramified} over $A$ (for instance whenever $H^0(\mathcal{X}_{\bar{s}}, T_{\mathcal{X}_{\bar{s}}}) = 0$ on every geometric fiber, as in Theorems~\ref{thm:min}(iii) and~\ref{thm:can}(a)(iii)), pick a reference $A$-model $a_0$ in each $\widetilde{A}$-isomorphism class and put $b := (a_0)_{\widetilde{A}}$. The descent $\Isom$ scheme over $\Spec(\widetilde{A} \otimes_A \widetilde{A})$ is the base change of the finite unramified scheme $\underline{\Aut}_A(a_0) \to \Spec A$, so the strict-Henselian descent argument at the end of the proof of Theorem~\ref{thm:persistence} gives finiteness of $A$-isomorphism classes.
+\item Combining Theorem~\ref{thm:can}(a) with Proposition~\ref{prop:moduli-can}(iii) (HMX finiteness of Hilbert polynomials for $K_X^n \le V$) proves Theorem~\ref{thm:can}(b).
+\end{itemize}
+This completes the proofs of Theorems~\ref{thm:can} and~\ref{thm:min}.
+\end{proof}
+
+\section{Period maps, complete intersections, and heights}\label{app:ci-heights}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ci-period}\textup{(ii)}]
+Let $A \subset \mathbb{C}$ be a finitely generated characteristic-zero integral domain with fraction field $K = \Frac(A)$, and let $\mathcal{M}$ be a separated finite-type algebraic stack over $A$ whose generic fiber $\mathcal{M}_K$ is Deligne--Mumford with quasi-projective coarse moduli space $M_K$. Suppose $\mathcal{M}_{\mathbb{C}}$ carries a polarized integral variation of Hodge structures $(\mathbb{V}_{\mathbb{Z}}, \mathcal{F}^\bullet, Q)$ whose complex analytic period map has discrete fibers on an \'etale atlas of $\mathcal{M}_{\mathbb{C}}$. Since $A$ is a domain, replacing $\mathcal{M}$ by its reduction leaves $\mathcal{M}(A)$ unchanged. Working on each of the finitely many connected components of $\mathcal{M}_{\mathbb{C}}$, we may assume $\mathbb{V}_{\mathbb{Z}}$ has constant rank $m_V := \rk \mathbb{V}_{\mathbb{Z}}$, a single polarized lattice, and Griffiths period domain $\mathbf{D}$.
+
+First pass to a neat finite \'etale level cover. Choose an odd prime $p \ge 3$ so that the principal congruence subgroup
+\[
+  \Gamma(p) := \ker\bigl(\Aut(\mathbb{V}_{\mathbb{Z}}, Q) \longrightarrow \GL_{m_V}(\mathbb{Z}/p\mathbb{Z})\bigr)
+\]
+is neat and torsion-free by Minkowski's theorem. On a reduced \'etale atlas $U \to \mathcal{M}_{\mathbb{C}}$, Griffiths horizontality means $\nabla(\mathcal{F}^p) \subseteq \mathcal{F}^{p-1} \otimes \Omega^1_{U^{\mathrm{an}}}$ as in \cite{BBT23}, so pullback along any morphism from a smooth complex variety stays horizontal. By the Riemann existence theorem, trivializing $\mathbb{V}_{\mathbb{Z}}/p\mathbb{V}_{\mathbb{Z}}$ defines a finite \'etale $\GL_{m_V}(\mathbb{Z}/p\mathbb{Z})$-torsor $U(p) \to U$, which descends canonically along $U \times_{\mathcal{M}_{\mathbb{C}}} U$ to a finite \'etale representable cover
+\[
+  \tau_{\mathbb{C}} : \mathcal{M}(p)_{\mathbb{C}} \longrightarrow \mathcal{M}_{\mathbb{C}}.
+\]
+By invariance of finite \'etale covers under extensions of algebraically closed fields of characteristic zero and finite presentation, $\tau_{\mathbb{C}}$ descends to a finite \'etale representable cover $\tau : \mathcal{M}(p) \to \mathcal{M}_{K_1}$ over a finite extension $K_1/K$ inside $\mathbb{C}$. Only the cover $\tau$, not the Hodge filtration or period map, needs to descend. Let $M(p)$ be the coarse moduli space of $\mathcal{M}(p)$. Since $\tau$ is finite \'etale and coarse maps are proper quasi-finite, the induced map $\bar{\tau} : M(p) \to M_{K_1}$ is proper and quasi-finite, hence finite; thus $M(p)$ is quasi-projective over $K_1$. Finite stabilizers of $\mathcal{M}$ acting trivially on $\mathbb{V}_{\mathbb{Z}}/p\mathbb{V}_{\mathbb{Z}}$ may still remain nontrivial on $\mathcal{M}(p)$.
+
+Next we show that every positive-dimensional irreducible subvariety of $M(p)_{\mathbb{C}}$ is of log general type. The monodromy of $\mathbb{V}_{\mathbb{Z}}$ on $\mathcal{M}(p)_{\mathbb{C}}$ lies in the neat, torsion-free group $\Gamma(p)$. Consequently, $\Gamma(p) \backslash \mathbf{D}$ is a smooth complex manifold, $\Gamma(p)$ acts freely and properly discontinuously on $\mathbf{D}$, and local monodromies around boundary divisors are unipotent by Borel--Schmid quasi-unipotency. Every finite stabilizer $G_z$ of $\mathcal{M}(p)_{\mathbb{C}}$ maps into torsion-free $\Gamma(p)$ and thus acts trivially on the fiber of $\mathbb{V}_{\mathbb{Z}}$. On each \'etale quotient chart $V/G \to M(p)_{\mathbb{C}}$, giving an analytic open immersion $(V/G)^{\mathrm{an}} \hookrightarrow M(p)_{\mathbb{C}}^{\mathrm{an}}$, the holomorphic period map $V^{\mathrm{an}} \to \Gamma(p) \backslash \mathbf{D}$ is $G$-invariant. Exactness of $G$-invariants in characteristic zero gives $\mathcal{O}_{(V/G)^{\mathrm{an}}} = (\pi_* \mathcal{O}_{V^{\mathrm{an}}})^G$, so the period map descends to a holomorphic map
+\[
+  \Phi_p : M(p)_{\mathbb{C}}^{\mathrm{an}} \longrightarrow \Gamma(p) \backslash \mathbf{D}.
+\]
+Its fibers are discrete because $\mathcal{M}(p)_{\mathbb{C}} \to M(p)_{\mathbb{C}}$ is quasi-finite, and it admits $G$-invariant local holomorphic lifts to $\mathbf{D}$ on small open subsets of $M(p)_{\mathbb{C}}^{\mathrm{an}}$.
+
+Now let $W \subseteq M(p)_{\mathbb{C}}$ be an irreducible closed subvariety of dimension at least $1$, possibly lying inside $\Sing(M(p)_{\mathbb{C}})$. Choose a smooth resolution $\widetilde{W} \to W$ and a smooth projective compactification $(\overline{W}, D_{\overline{W}})$ with simple normal crossings boundary $D_{\overline{W}} = \overline{W} \setminus \widetilde{W}$. Pulling back the invariant local lifts to $\mathbf{D}$ along $\widetilde{W}^{\mathrm{an}} \to M(p)_{\mathbb{C}}^{\mathrm{an}}$ equips $\widetilde{W}^{\mathrm{an}}$ with a polarized integral variation of Hodge structures with unipotent boundary monodromies and discrete-fiber period map on the dense open isomorphism locus $\widetilde{W}^\circ \subseteq \widetilde{W}$. To check Griffiths horizontality, take a smooth generically finite dominant cover $W' \to W^\circ$ lifting into a quotient chart $V$, where the pullback to smooth $W'$ is horizontal. Restricting to the \'etale locus of $W' \to W^\circ$ gives horizontality on a dense open subset of $\widetilde{W}$, hence everywhere by continuity. Since $\widetilde{W}^{\circ, \mathrm{an}} \to \Gamma(p) \backslash \mathbf{D}$ has discrete fibers, the holomorphic rank theorem makes its differential injective at a general point of $\widetilde{W}^\circ$. By Brunebarbe--Cadorel \cite[Theorem~1.1]{BC20}, $\omega_{\overline{W}}(D_{\overline{W}})$ is big, so $W$ is of log general type.
+
+We now deduce arithmetic hyperbolicity via \cite[Theorem~C(ii)]{OAI-V} and stacky descent. Let $X^\circ$ be any geometrically irreducible component of $(M(p)_{\mathbb{C}})_{\mathrm{red}}$, with projective compactification $X$ and boundary $D := X \setminus X^\circ$. If $\dim X^\circ = 0$, then $X^\circ$ is a point and trivially arithmetically hyperbolic over $\mathbb{C}$. If $\dim X^\circ \ge 1$, the log-general-type property gives $E(X, D) = D$ for the geometric exceptional locus of \cite[\S1.3]{OAI-V}, so $X \setminus E(X, D) = X^\circ$.
+
+Take any finitely generated $\mathbb{Z}$-subalgebra $B \subset \mathbb{C}$ and any separated finite-type $B$-model $M(p)_B$ of $M(p)_{\mathbb{C}}$. Enlarge $B \subset B' \subset \mathbb{C}$ to a finitely generated $\mathbb{Z}$-subalgebra so that $M(p)_B \otimes_B B'$ matches the spread whose reduction is covered by the closed subschemes $X^\circ_{B'} = X_{B'} \setminus D_{B'}$ of projective spreads $(X_{B'}, D_{B'})$. By separatedness, $M(p)_B(B) \hookrightarrow M(p)_B(B')$, and every integral point with generic point in $X^\circ$ factors through $X^\circ_{B'}$ since $B'$ is a domain. Because \cite[\S1.3 and Theorem~C(ii)]{OAI-V} apply to arbitrary (possibly singular) geometrically integral projective varieties $X$ and arbitrary proper closed subsets $D \subsetneq X$, the set $X^\circ_{B'}(B')$ is finite. Hence $M(p)_{\mathbb{C}}$ is arithmetically hyperbolic over $\mathbb{C}$ in the sense of \cite[Definition~4.1]{JL20}.
+
+Since $\mathcal{M}(p)_{\mathbb{C}} \to M(p)_{\mathbb{C}}$ is quasi-finite, \cite[Proposition~4.17]{JL20} makes $\mathcal{M}(p)_{\mathbb{C}}$ arithmetically hyperbolic over $\mathbb{C}$. Because $\tau : \mathcal{M}(p)_{\mathbb{C}} \to \mathcal{M}_{\mathbb{C}}$ is finite \'etale and surjective, Stacky Chevalley--Weil \cite[Theorem~5.1]{JL20} descends arithmetic hyperbolicity to $\mathcal{M}_{\mathbb{C}}$, so the image of $\mathcal{M}(A)$ in $\pi_0(\mathcal{M}(\mathbb{C}))$ is finite. Applying \cite[Corollary~4.22]{JL20} on a normal dense localization $A[1/f]$ with finite diagonal yields finiteness of represented $K$-isomorphism classes in $\pi_0(\mathcal{M}(K))$. Applying \cite[Corollary~4.22]{JL20} directly over $A$ when $A$ is normal with finite diagonal yields finiteness of $\pi_0(\mathcal{M}(A))$. For non-normal $A$ with finite unramified diagonal, the strict-Henselian descent argument of Theorem~\ref{thm:persistence} proves finiteness of $\pi_0(\mathcal{M}(A))$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:inf-torelli}]
+Let $f \in \mathbb{C}[x_0, \dots, x_{n+1}]_d$ define $X$, and let
+\[
+  J(f) = \mathbb{C}[x_0, \dots, x_{n+1}]/(\partial_0 f, \dots, \partial_{n+1} f)
+\]
+be its Jacobian ring. Since $X$ is smooth, $(\partial_0 f, \dots, \partial_{n+1} f)$ is a regular sequence of $n + 2$ homogeneous polynomials of degree $d - 1$. By Macaulay's theorem, $J(f)$ is an Artinian graded Gorenstein $\mathbb{C}$-algebra of socle degree $N := (n + 2)(d - 2)$: we have $\dim_{\mathbb{C}} J(f)_N = 1$, and the multiplication pairing $J(f)_a \times J(f)_{N - a} \to J(f)_N \cong \mathbb{C}$ is nondegenerate for all $0 \le a \le N$.
+
+By Griffiths's residue isomorphism \cite{Gri69,Voi03},
+\[
+  H^{n-q, q}_{\mathrm{prim}}(X) \cong J(f)_{(q+1)d - (n+2)} \qquad (0 \le q \le n).
+\]
+The tangent space to the moduli stack $\mathcal{H}_{n, d}$ of polarized hypersurfaces at $[X]$ is $J(f)_d$. This holds also for $(n, d) = (2, 4)$, where both $J(f)_4$ and $H^{1,1}_{\mathrm{prim}}(X)$ have dimension $19$ and $J(f)_4 \to \Hom(J(f)_0, J(f)_4)$ is an isomorphism, and for $n = 1, d \ge 3$, where $J(f)_d$ is the stack tangent space to $\mathcal{H}_{1, d}$ (avoiding $j$-ramification at elliptic fixed points). The Kodaira--Spencer period differential is multiplication in $J(f)$:
+\[
+  J(f)_d \longrightarrow \bigoplus_{q=0}^{n-1} \Hom_{\mathbb{C}}\bigl(J(f)_{(q+1)d - (n+2)},\; J(f)_{(q+2)d - (n+2)}\bigr).
+\]
+For injectivity, it suffices to find one index $q \in \{0, \dots, n - 1\}$ such that $a := (q + 1)d - (n + 2)$ lies in $[0, N - d]$. Given any nonzero $g \in J(f)_d$, nondegeneracy gives $h_0 \in J(f)_{N - d}$ with $g h_0 \neq 0$. Because $J(f)$ is generated in degree $1$, we can write $h_0 = \sum_i u_i v_i$ with $u_i \in J(f)_a$ and $v_i \in J(f)_{N - d - a}$, forcing $g u_i \neq 0$ in $J(f)_{a + d}$ for some $i$.
+
+The range $0 \le (q + 1)d - (n + 2) \le N - d$ rewrites as
+\[
+  n + 2 \le (q + 1)d \le (n + 2)(d - 1) - d.
+\]
+Any integer $q + 1$ in this interval obeys $0 \le q \le n - 1$, because $(n + 2)(d - 1) - d < (n + 1)d$. We check all cases directly:
+\begin{itemize}
+\item For $n = 1$ and $d \ge 3$, take $q = 0$. Then $a = d - 3$ satisfies $0 \le d - 3 \le 2d - 6 = N - d$ for all $d \ge 3$, including $d = 3$ ($0 \le 0 \le 0$).
+\item For $n = 2$ and $d \ge 4$, the interval $[n + 2, (n + 2)(d - 1) - d]$ has length $L(2, d) = 3d - 8 \ge d - 1$ (as $2d \ge 7$), so it contains at least $d$ consecutive integers and hence a multiple of $d$.
+\item For $n \ge 3$ and $d \ge 3$, the interval has length $L(n, d) = (n + 2)(d - 2) - d \ge 4d - 10 \ge d - 1$ (as $3d \ge 9$), so it again contains a multiple of $d$.
+\end{itemize}
+A valid index $q$ therefore exists for every $(n, d)$ with $n \ge 1$, $d \ge 3$, and $(n, d) \neq (2, 3)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ci-period}\textup{(i)}]
+Let $T = (d_1, \dots, d_c; n)$ be a smooth complete intersection type with $n \ge 1$, $d_i \ge 2$, and $T \neq (2; n)$, and let $\mathcal{C}_T = [U_T / \PGL_{n+c+1}]$ be the moduli stack over $\mathbb{Z}$ of smooth complete intersections of type $T$ in Brauer--Severi $\mathbb{P}^{n+c}$-schemes. By Benoist \cite[Theorems~1.6 and~1.7]{Ben13} and Javanpeykar--Loughran \cite[Proposition~2.2 and Lemma~2.3]{JL17a}, $\mathcal{C}_T$ is smooth, separated, and of finite type over $\mathbb{Z}$ with finite diagonal; single quadrics $(2; n)$ are excluded precisely because finite inertia fails. Moreover, $\mathcal{C}_T$ is Deligne--Mumford (hence has finite \emph{unramified} diagonal) over $\mathbb{Z}$ except in two cases: plane cubics $(3; 1)$ over $\mathbb{Z}[1/3]$, and odd-dimensional pairs of quadrics $(2, 2; n)$ ($n$ odd) over $\mathbb{Z}[1/2]$.
+
+We verify arithmetic hyperbolicity of $\mathcal{C}_{T, \mathbb{C}}$ over $\mathbb{C}$ in three exhaustive cases:
+\begin{enumerate}
+\item \emph{All types $T \neq (3; 2)$ and $T \neq (2, 2; n)$ ($n \ge 1$).} All pairs of quadrics $(2, 2; n)$, including $(2, 2; 1)$ and even $n \ge 2$, are treated uniformly in Case~3 below. By the Quasi-Finite Torelli Theorem \cite[Theorem~2.8]{JL17a}, which covers all smooth hypersurfaces of Lemma~\ref{lem:inf-torelli} and all remaining complete intersections via Flenner \cite[Theorem~3.1]{Fle86}, the variation $R^n_{\mathrm{prim}} f_* \mathbb{Z}$ on $\mathcal{C}_{T, \mathbb{C}}$ has a period map with discrete fibers on an \'etale atlas.
+
+To check quasi-projectivity of the coarse space $C_T(p)_{\mathbb{C}}$ of the neat level-$p$ cover $\mathcal{C}_T(p)_{\mathbb{C}}$ without assuming a projective embedding of $C_T$ \cite[Corollary~1.8]{Ben13}, apply Bakker--Brunebarbe--Tsimerman \cite[Theorem~1.1]{BBT23} to a reduced \'etale atlas $U(p) \to \mathcal{C}_T(p)_{\mathbb{C}}$. Their algebraic factorization to the closed analytic target of \cite[Theorem~1.1]{BBT23} (a quasi-projective variety containing the period image densely and mapping injectively analytically into $\Gamma(p) \backslash \mathbf{D}$) agrees on \'etale overlaps. It therefore descends to a separated quasi-finite morphism from $C_T(p)_{\mathbb{C}}$ to that quasi-projective variety, so $C_T(p)_{\mathbb{C}}$ is quasi-projective by Zariski's Main Theorem. The log-general-type and arithmetic-hyperbolicity proof of Theorem~\ref{thm:ci-period}\textup{(ii)} then shows that $\mathcal{C}_{T, \mathbb{C}}$ is arithmetically hyperbolic over $\mathbb{C}$.
+
+\item \emph{Smooth cubic surfaces $T = (3; 2)$.} Over $\mathbb{Q}$, the scheme of $27$ lines on the universal smooth cubic surface over $\mathcal{H}_{2, 3, \mathbb{Q}}$ is finite \'etale. Marking six ordered pairwise skew lines defines a finite \'etale surjective representable cover $\mathcal{H}_{2, 3}^{\mathrm{mk}} \to \mathcal{H}_{2, 3, \mathbb{Q}}$. Blowing down those six lines yields a Brauer--Severi $\mathbb{P}^2$-bundle with six ordered sections, no three collinear and not all six on a conic. Since $\PGL_3$ acts simply transitively on general four-tuples, the first four sections canonically trivialize the bundle to $(1:0:0)$, $(0:1:0)$, $(0:0:1)$, and $(1:1:1)$. The remaining two points take coordinates $(a_1 : b_1 : 1)$ and $(a_2 : b_2 : 1)$, where no-three-collinear forces $a_1, b_1, a_2, b_2 \in \mathbb{P}^1 \setminus \{0, 1, \infty\}$. This defines an open immersion
+\[
+  \mathcal{H}_{2, 3}^{\mathrm{mk}} \hookrightarrow (\mathbb{P}^1 \setminus \{0, 1, \infty\})^4.
+\]
+The target is arithmetically hyperbolic over $\mathbb{C}$ by the Siegel--Mahler--Lang $S$-unit theorem over finitely generated rings (or by Theorem~\ref{thm:ci-period}(ii) for the fourfold Legendre variation). Hence \cite[Proposition~4.17]{JL20} makes $\mathcal{H}_{2, 3, \mathbb{C}}^{\mathrm{mk}}$ arithmetically hyperbolic, and \cite[Theorem~5.1]{JL20} descends this to $\mathcal{H}_{2, 3, \mathbb{C}}$.
+
+\item \emph{Intersections of two quadrics $T = (2, 2; n)$ ($n \ge 1$).} Over $\mathbb{Q}$, a smooth complete intersection $X = Q_1 \cap Q_2 \subset P$ in a Brauer--Severi $\mathbb{P}^{n+2}$-scheme defines a pencil of quadrics (a Brauer--Severi $\mathbb{P}^1$-bundle) whose discriminant divisor has $n + 3$ distinct geometric roots. Marking these $n + 3$ ordered roots gives a finite \'etale surjective cover $\mathcal{C}_T^{\mathrm{mk}} \to \mathcal{C}_{T, \mathbb{Q}}$. Because $\PGL_2$ acts simply transitively on distinct triples, the first three roots trivialize the $\mathbb{P}^1$-bundle at $0, 1, \infty$ and send the remaining $n$ roots into $(\mathbb{P}^1 \setminus \{0, 1, \infty\})^n$. By \cite[Lemma~5.3]{JL17a}, the marked discriminant divisor determines $X$ over $\mathbb{C}$ up to finitely many ambient linear isomorphism classes, so
+\[
+  \mathcal{C}_{T, \mathbb{C}}^{\mathrm{mk}} \longrightarrow (\mathbb{P}^1 \setminus \{0, 1, \infty\})^n
+\]
+is quasi-finite for every $n \ge 1$, including the Calabi--Yau curve $(2, 2; 1)$ and all even $n \ge 2$. Since $(\mathbb{P}^1 \setminus \{0, 1, \infty\})^n_{\mathbb{C}}$ is arithmetically hyperbolic over $\mathbb{C}$ (by Siegel--Mahler--Lang or Theorem~\ref{thm:ci-period}(ii) for the $n$-fold Legendre variation), \cite[Proposition~4.17]{JL20} makes $\mathcal{C}_{T, \mathbb{C}}^{\mathrm{mk}}$ arithmetically hyperbolic without needing quasi-projectivity of its coarse space, and \cite[Theorem~5.1]{JL20} descends this to $\mathcal{C}_{T, \mathbb{C}}$.
+\end{enumerate}
+
+In all three cases, $\mathcal{C}_{T, \mathbb{C}}$ is arithmetically hyperbolic over $\mathbb{C}$. Applying \cite[Corollary~4.22]{JL20} on a normal dense localization yields finiteness of represented $K$-isomorphism classes for every finitely generated characteristic-zero domain $A$. Applying \cite[Corollary~4.22]{JL20} directly over $A$ yields finiteness of $A$-isomorphism classes whenever $A$ is normal. Over non-normal $A$, strict-Henselian descent (Theorem~\ref{thm:persistence}) still gives finiteness of $A$-isomorphism classes whenever $\mathcal{C}_{T, A}$ has finite unramified diagonal, which by Benoist \cite[Theorem~1.6]{Ben13} holds for every non-quadric type $T$ except $(3; 1)$ with $3 \notin A^\times$ and odd-dimensional $(2, 2; n)$ with $2 \notin A^\times$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ci-period}\textup{(iii)}]
+Let $\mathcal{M}$ be $\mathcal{M}_{h, K}^{\mathrm{can}}$, $\mathcal{M}_{h, K}^{\mathrm{DM}}$, or the generic fiber of a fixed separated finite-type algebraic stack $\mathcal{M}_{\mathcal{O}_{K, S}}$ with quasi-finite period map as in Theorem~\ref{thm:ci-period}(ii), defined over a number field $K$, with coarse moduli space $M \hookrightarrow \overline{M}$ and ample line bundle $H$ on $\overline{M}$. Fix a nonnegative Weil height $h_H \ge 0$ on $\overline{M}(\overline{K})$, a finite set of places $S$ of $K$, and a degree bound $r \ge 1$.
+\begin{itemize}
+\item For $\mathcal{M} = \mathcal{M}_{h, K}^{\mathrm{can}}$ or $\mathcal{M}_{h, K}^{\mathrm{DM}}$, Theorem~\ref{thm:nf-induction}(1) and Theorem~\ref{thm:nf-induction}(3) give constants $c > 0$ and $C \ge 0$ with $c\, h_H(\bar{x}) \le d(F) + C$ for every smooth model over $\mathcal{O}_{F, S_F}$ with $[F : K] \le r$.
+\item For $\mathcal{M}_{\mathcal{O}_{K, S}}$ as in Theorem~\ref{thm:ci-period}(ii), replace $\mathcal{M}_{\mathcal{O}_{K, S}}$ by its reduction. Pass to a fixed finite extension $K_1/K$ inside $\mathbb{C}$ over which $\mathcal{M}_{K_1}$ splits into geometrically connected components (of constant rank $m_V$ for $\mathbb{V}_{\mathbb{Z}}$), the neat level-$p$ cover $\tau : \mathcal{M}(p) \to \mathcal{M}_{K_1}$ ($p \ge 3$) from Theorem~\ref{thm:ci-period}\textup{(ii)} is defined, and every geometrically irreducible component $X^\circ$ of $M(p)$ is defined. Enlarge $S$ to a finite set $S_0 \supseteq S$ containing all places above $p$, all places ramified in $K_1/K$, and all primes where $\tau$ or the compactifications below fail to spread out, and denote the resulting spread by $\mathcal{M}(p)_{\mathcal{O}_{K_1, S_{0, K_1}}}$.
+
+Take any $x \in \mathcal{M}_{\mathcal{O}_{K, S}}(\mathcal{O}_{F, S_F})$ with $[F : K] \le r$, and put $F_1 := F K_1$. Then $[F_1 : K_1] \le r$ and
+\[
+  d(F_1) \le d(F) + d(K_1) - d(K) = d(F) + O_{K_1/K}(1),
+\]
+because $\mathfrak{D}_{F_1/F} \mid \mathfrak{D}_{K_1/K} \mathcal{O}_{F_1}$. Lifting $x$ along the finite \'etale cover $\tau$ of degree $D_\tau = |\GL_{m_V}(\mathbb{Z}/p\mathbb{Z})|$ yields a finite extension $F'/F_1$ unramified outside $S_{0, F_1}$ with $[F' : F_1] \le D_\tau$, together with a point $\tilde{x} \in \mathcal{M}(p)_{\mathcal{O}_{K_1, S_{0, K_1}}}(\mathcal{O}_{F', S_{0, F'}})$. By the wild-ramification bound \eqref{eq:wild-ram} at $S_0$, we obtain
+\[
+  d(F') \le d(F_1) + C_{S_0, D_\tau} \le d(F) + O(1), \qquad [F' : K_1] \le r D_\tau.
+\]
+
+If every component $X^\circ$ of $M(p)$ has dimension zero, then $M(\overline{K})$ is finite and $h_H(\bar{x}) \le C_0$ holds with $c = 1$ and $C = \max(0, C_0)$. On each positive-dimensional component $X^\circ$ (absorbing zero-dimensional bounds into $C$), let $X$ be the projective closure of the graph of $X^\circ \to \overline{M}_{K_1}$, with boundary $D := X \setminus X^\circ$ and morphism $\bar{\tau} : X \to \overline{M}_{K_1}$. Pick an ample bundle $H'$ on $X$ with $H' - \bar{\tau}^* (H_{K_1})$ ample, so $h_{\bar{\tau}^* (H_{K_1})}(z) \le h_{H'}(z) + O(1)$ on $X(\overline{K})$. Enlarging $S_0$ once so the coarse map and open graph embeddings $X^\circ \hookrightarrow X \setminus D$ spread out together ensures that $\pi_p(\tilde{x})$ misses $D$ outside $S_{0, F'}$. Thus $N_{S_{0, K_1}}^{(1)}(D, \pi_p(\tilde{x})) = 0$ over $K_1(\pi_p(\tilde{x})) \subseteq F'$, while $d(K_1(\pi_p(\tilde{x}))) \le d(F')$. By Theorem~\ref{thm:ci-period}\textup{(ii)}, $E(X, D) = D$. Applying \cite[\S1.3 and Theorem~B]{OAI-V} over $K_1$ to $(X, D, H')$ with degree bound $r D_\tau$ yields $c_{X^\circ} > 0$ and $C_{X^\circ} \ge 0$ such that
+\begin{align*}
+  c_{X^\circ}\, h_H(\bar{x}) &= c_{X^\circ}\, h_{\bar{\tau}^* (H_{K_1})}(\pi_p(\tilde{x})) + O(1) \le c_{X^\circ}\, h_{H'}(\pi_p(\tilde{x})) + O(1) \\
+  &\le d\bigl(K_1(\pi_p(\tilde{x}))\bigr) + O(1) \le d(F) + C_{X^\circ}.
+\end{align*}
+\end{itemize}
+Because $h_H \ge 0$, taking the minimum of $c_{X^\circ}$ and the maximum of $C_{X^\circ}$ across the finitely many components finishes the proof of Theorem~\ref{thm:ci-period}.
+\end{proof}
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+
+\bibitem{AOV08}
+D.~Abramovich, M.~Olsson, and A.~Vistoli, \emph{Tame stacks in positive characteristic}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{58} (2008), 1057--1091; \url{https://doi.org/10.5802/aif.2378}
+
+\bibitem{AVA16}
+D.~Abramovich and A.~V\'arilly-Alvarado (with an appendix by K.~Madapusi~Pera), \emph{Level structures on abelian varieties and Vojta's conjecture}, Compos.\ Math.\ \textbf{153} (2017), 373--394; \url{https://arxiv.org/abs/1604.04571}
+
+\bibitem{ALT}
+K.~Adiprasito, G.~Liu, and M.~Temkin, \emph{Semistable reduction in characteristic $0$}, preprint (2018; v2 June 2019); \url{https://arxiv.org/abs/1810.03131}
+
+\bibitem{And96}
+Y.~Andr\'e, \emph{On the Shafarevich and Tate conjectures for hyperk\"ahler varieties}, Math.\ Ann.\ \textbf{305} (1996), 205--248; \url{https://doi.org/10.1007/BF01444219}
+
+\bibitem{AT}
+K.~Ascher and B.~Taji, \emph{Boundedness results for families of non-canonically polarized projective varieties}, J.\ Reine Angew.\ Math.\ \textbf{831} (2026), 233--260; \url{https://arxiv.org/abs/2408.15153}
+
+\bibitem{BBT23}
+B.~Bakker, Y.~Brunebarbe, and J.~Tsimerman, \emph{o-minimal GAGA and a conjecture of Griffiths}, Invent.\ Math.\ \textbf{232} (2023), 163--228; \url{https://arxiv.org/abs/1811.12230}
+
+\bibitem{Ben13}
+O.~Benoist, \emph{S\'eparation et propri\'et\'e de Deligne--Mumford des champs de modules d'intersections compl\`etes lisses}, J.\ Lond.\ Math.\ Soc.\ (2) \textbf{87} (2013), 138--156; \url{https://arxiv.org/abs/1111.1582}
+
+\bibitem{BM08}
+E.~Bierstone and P.~D.~Milman, \emph{Functoriality in resolution of singularities}, Publ.\ Res.\ Inst.\ Math.\ Sci.\ \textbf{44} (2008), 609--639; \url{https://doi.org/10.2977/prims/1210167338}
+
+\bibitem{BCHM}
+C.~Birkar, P.~Cascini, C.~D.~Hacon, and J.~McKernan, \emph{Existence of minimal models for varieties of log general type}, J.\ Amer.\ Math.\ Soc.\ \textbf{23} (2010), 405--468; \url{https://arxiv.org/abs/math/0610203}
+
+\bibitem{Bru18}
+Y.~Brunebarbe, \emph{Symmetric differentials and variations of Hodge structures}, J.\ Reine Angew.\ Math.\ \textbf{743} (2018), 133--161; \url{https://doi.org/10.1515/crelle-2015-0109}
+
+\bibitem{Bru20}
+Y.~Brunebarbe, \emph{Increasing hyperbolicity of varieties supporting a variation of Hodge structures with level structures}, preprint (2020); \url{https://arxiv.org/abs/2007.12965}
+
+\bibitem{BC20}
+Y.~Brunebarbe and B.~Cadorel, \emph{Hyperbolicity of varieties supporting a variation of Hodge structure}, Int.\ Math.\ Res.\ Not.\ IMRN (2020), 1601--1609; \url{https://arxiv.org/abs/1707.01327}
+
+\bibitem{CP15}
+F.~Campana and M.~P\u{a}un, \emph{Orbifold generic semi-positivity: an application to families of canonically polarized manifolds}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{65} (2015), 835--861; \url{https://doi.org/10.5802/aif.2945}
+
+\bibitem{CP19}
+F.~Campana and M.~P\u{a}un, \emph{Foliations with positive slopes and birational stability of orbifold cotangent bundles}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{129} (2019), 1--49; \url{https://arxiv.org/abs/1508.02456}
+
+\bibitem{CZ-H}
+S.~Casalaina-Martin and S.~Zhjeqi, \emph{Positivity in the context of Hodge modules and Higgs bundles on Deligne--Mumford stacks}, preprint (May 2026); \url{https://arxiv.org/abs/2605.22989}
+
+\bibitem{CZ-P}
+S.~Casalaina-Martin and S.~Zhjeqi, \emph{Foliations, slope stability, and positivity of log canonical bundles on Deligne--Mumford stacks}, preprint (May 2026); \url{https://arxiv.org/abs/2605.26443}
+
+\bibitem{CZ-K}
+S.~Casalaina-Martin and S.~Zhjeqi, \emph{Moduli spaces of snc klt KSBA stable pairs are naturally of log general type}, preprint (July 2026); \url{https://arxiv.org/abs/2607.15203}
+
+\bibitem{CZ-V}
+S.~Casalaina-Martin and S.~Zhjeqi, \emph{Moduli spaces of varieties of general type are naturally of log general type}, preprint (August 2026); \url{https://arxiv.org/abs/2608.01441}
+
+\bibitem{Fal83}
+G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern}, Invent.\ Math.\ \textbf{73} (1983), 349--366; \url{https://doi.org/10.1007/BF01388432}
+
+\bibitem{Fle86}
+H.~Flenner, \emph{The infinitesimal Torelli problem for zero sets of sections of vector bundles}, Math.\ Z.\ \textbf{193} (1986), 307--322; \url{https://doi.org/10.1007/BF01174340}
+
+\bibitem{FLTZ26}
+L.~Fu, Z.~Li, T.~Takamatsu, and H.~Zou, \emph{Unpolarized Shafarevich conjectures for hyper-K\"ahler varieties}, Algebraic Geometry \textbf{13} (2026), 598--638; \url{https://arxiv.org/abs/2203.10391}
+
+\bibitem{Goe26}
+D.~Goel, \emph{Shafarevich bounds for curves, abelian varieties, and Shimura varieties are subexponential and norm-free}, preprint (December 2026); \url{https://hexagonmath.org/2612.01683} and \\ \url{https://doi.org/10.5281/zenodo.25155115}
+
+\bibitem{Gri69}
+P.~A.~Griffiths, \emph{On the periods of certain rational integrals I, II}, Ann.\ of Math.\ (2) \textbf{90} (1969), 460--495 and 496--541; \url{https://doi.org/10.2307/1970746}
+
+\bibitem{HMX14}
+C.~D.~Hacon, J.~McKernan, and C.~Xu, \emph{ACC for log canonical thresholds}, Ann.\ of Math.\ (2) \textbf{180} (2014), 523--571; \url{https://doi.org/10.4007/annals.2014.180.2.3}
+
+\bibitem{HMX18}
+C.~D.~Hacon, J.~McKernan, and C.~Xu, \emph{Boundedness of moduli of varieties of general type}, J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{20} (2018), 865--901; \url{https://arxiv.org/abs/1412.1186}
+
+\bibitem{HS00}
+M.~Hindry and J.~H.~Silverman, \emph{Diophantine Geometry: An Introduction}, Graduate Texts in Mathematics, vol.~201, Springer, New York, 2000.
+
+\bibitem{JL24}
+A.~Javanpeykar and D.~Litt, \emph{Integral points on algebraic subvarieties of period domains: from number fields to finitely generated fields}, Manuscripta Math.\ \textbf{173} (2024), 23--44; \url{https://doi.org/10.1007/s00229-023-01463-w}
+
+\bibitem{JL15}
+A.~Javanpeykar and D.~Loughran, \emph{Good reduction of algebraic groups and flag varieties}, Arch.\ Math.\ (Basel) \textbf{104} (2015), 133--143; \url{https://doi.org/10.1007/s00013-015-0728-7}
+
+\bibitem{JL17a}
+A.~Javanpeykar and D.~Loughran, \emph{Complete intersections: Moduli, Torelli, and good reduction}, Math.\ Ann.\ \textbf{368} (2017), 1191--1225; \url{https://arxiv.org/abs/1505.02249}
+
+\bibitem{JL17b}
+A.~Javanpeykar and D.~Loughran, \emph{Good reduction of Fano threefolds and sextic surfaces}, Ann.\ Sc.\ Norm.\ Super.\ Pisa Cl.\ Sci.\ (5) \textbf{18} (2018), 509--535; \url{https://arxiv.org/abs/1512.07189}
+
+\bibitem{JL20}
+A.~Javanpeykar and D.~Loughran, \emph{Arithmetic hyperbolicity and a stacky Chevalley--Weil theorem}, J.\ Lond.\ Math.\ Soc.\ (2) \textbf{103} (2021), 846--869; \url{https://arxiv.org/abs/1808.09876}
+
+\bibitem{JLM22}
+A.~Javanpeykar, D.~Loughran, and S.~Mathur, \emph{Good reduction and cyclic covers}, J.\ Inst.\ Math.\ Jussieu \textbf{23} (2024), 463--494; \url{https://arxiv.org/abs/2009.01831}
+
+\bibitem{JM22}
+A.~Javanpeykar and S.~Mathur, \emph{Smooth hypersurfaces in abelian varieties over arithmetic rings}, Forum Math.\ Sigma \textbf{10} (2022), Paper No.~e97; \url{https://arxiv.org/abs/2205.09720}
+
+\bibitem{JSZ24}
+A.~Javanpeykar, R.~Sun, and K.~Zuo, \emph{The Shafarevich conjecture revisited: Finiteness of pointed families of polarized varieties}, preprint (2024); \url{https://arxiv.org/abs/2005.05933}
+
+\bibitem{Kol23}
+J.~Koll\'ar, \emph{Families of Varieties of General Type}, Cambridge Tracts in Mathematics, vol.~231, Cambridge University Press, Cambridge, 2023.
+
+\bibitem{KM98}
+J.~Koll\'ar and S.~Mori, \emph{Birational Geometry of Algebraic Varieties}, Cambridge Tracts in Mathematics, vol.~134, Cambridge University Press, Cambridge, 1998.
+
+\bibitem{KP17}
+S.~J.~Kov\'acs and Z.~Patakfalvi, \emph{Projectivity of the moduli space of stable log-varieties and subadditivity of log-Kodaira dimension}, J.\ Amer.\ Math.\ Soc.\ \textbf{30} (2017), 959--1021; \url{https://doi.org/10.1090/jams/871}
+
+\bibitem{KM26}
+T.~Kr\"amer and M.~Maculan, \emph{The Shafarevich conjecture for varieties with globally generated cotangent}, preprint (2025; v2 October 2026); \url{https://arxiv.org/abs/2503.20570}
+
+\bibitem{Kre09}
+A.~Kresch, \emph{On the geometry of Deligne--Mumford stacks}, in \emph{Algebraic Geometry---Seattle 2005}, Proc.\ Sympos.\ Pure Math., vol.~80, Part~1, Amer.\ Math.\ Soc., Providence, RI, 2009, pp.~259--271; \url{https://doi.org/10.1090/pspum/080.1/2483938}
+
+\bibitem{KV04}
+A.~Kresch and A.~Vistoli, \emph{On coverings of Deligne--Mumford stacks and surjectivity of the Brauer map}, Bull.\ Lond.\ Math.\ Soc.\ \textbf{36} (2004), 188--192; \url{https://doi.org/10.1112/S0024609303002728}
+
+\bibitem{Kun86}
+E.~Kunz, \emph{K\"ahler Differentials}, Advanced Lectures in Mathematics, Vieweg, Braunschweig, 1986.
+
+\bibitem{Lan86}
+S.~Lang, \emph{Hyperbolic and Diophantine analysis}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{14} (1986), 159--205; \\ \url{https://doi.org/10.1090/S0273-0979-1986-15426-1}
+
+\bibitem{LMB00}
+G.~Laumon and L.~Moret-Bailly, \emph{Champs alg\'ebriques}, Ergebnisse der Mathematik und ihrer Grenzgebiete~(3), vol.~39, Springer, Berlin, 2000.
+
+\bibitem{LS25}
+B.~Lawrence and W.~Sawin, \emph{The Shafarevich conjecture for hypersurfaces in abelian varieties}, Ann.\ of Math.\ (2) \textbf{202} (2025), 857--1000; \url{https://arxiv.org/abs/2004.09046}
+
+\bibitem{LV20}
+B.~Lawrence and A.~Venkatesh, \emph{Diophantine problems and $p$-adic period mappings}, Invent.\ Math.\ \textbf{221} (2020), 893--999; \url{https://doi.org/10.1007/s00222-020-00966-7}
+
+\bibitem{LRW}
+M.-L.~Li, S.~Rao, and K.~Wang, \emph{Deformation of nef adjoint canonical line bundles}, preprint (2025; v2 October 2026); \url{https://arxiv.org/abs/2510.23967}
+
+\bibitem{Mat72}
+T.~Matsusaka, \emph{Polarized varieties with a given Hilbert polynomial}, Amer.\ J.\ Math.\ \textbf{94} (1972), 1027--1077; \url{https://doi.org/10.2307/2373563}
+
+\bibitem{MM64}
+T.~Matsusaka and D.~Mumford, \emph{Two fundamental theorems on deformations of polarized varieties}, Amer.\ J.\ Math.\ \textbf{86} (1964), 668--684; \url{https://doi.org/10.2307/2373030}
+
+\bibitem{OAI-V}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, preprint (December 2026); \url{https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}
+
+\bibitem{PS17}
+M.~Popa and C.~Schnell, \emph{Viehweg's hyperbolicity conjecture for families with maximal variation}, Invent.\ Math.\ \textbf{208} (2017), 677--713; \url{https://arxiv.org/abs/1511.00294}
+
+\bibitem{Ryd11}
+D.~Rydh, \emph{Compactification of tame Deligne--Mumford stacks}, preprint (2011).
+
+\bibitem{SS75}
+G.~Scheja and U.~Storch, \emph{\"Uber Spurfunktionen bei vollst\"andigen Durchschnitten}, J.\ Reine Angew.\ Math.\ \textbf{278/279} (1975), 174--190; \url{https://doi.org/10.1515/crll.1975.278-279.174}
+
+\bibitem{Sch85}
+A.~J.~Scholl, \emph{A finiteness theorem for del Pezzo surfaces over algebraic number fields}, J.\ Lond.\ Math.\ Soc.\ (2) \textbf{32} (1985), 31--40; \url{https://doi.org/10.1112/jlms/s2-32.1.31}
+
+\bibitem{Ser79}
+J.-P.~Serre, \emph{Local Fields}, Graduate Texts in Mathematics, vol.~67, Springer, New York, 1979.
+
+\bibitem{Sha63}
+I.~R.~Shafarevich, \emph{Algebraic number fields}, in \emph{Proc.\ Internat.\ Congr.\ Mathematicians (Stockholm, 1962)}, Inst.\ Mittag-Leffler, Djursholm, 1963, pp.~163--176 (English transl.: Amer.\ Math.\ Soc.\ Transl.\ Ser.~2, vol.~31, 1963, pp.~25--39).
+
+\bibitem{She17}
+Y.~She, \emph{The unpolarized Shafarevich conjecture for K3 surfaces}, preprint (2017); \\ \url{https://arxiv.org/abs/1705.09038}
+
+\bibitem{Tak20}
+T.~Takamatsu, \emph{On a cohomological generalization of the Shafarevich conjecture for K3 surfaces}, Algebra Number Theory \textbf{14} (2020), 2505--2531; \url{https://doi.org/10.2140/ant.2020.14.2505}
+
+\bibitem{Tem12}
+M.~Temkin, \emph{Functorial desingularization of quasi-excellent schemes in characteristic zero: the nonembedded case}, Duke Math.\ J.\ \textbf{161} (2012), 2207--2254; \url{https://doi.org/10.1215/00127094-1699539}
+
+\bibitem{Vak06}
+R.~Vakil, \emph{Murphy's law in algebraic geometry: badly-behaved deformation spaces}, Invent.\ Math.\ \textbf{164} (2006), 569--590; \url{https://doi.org/10.1007/s00222-005-0481-9}
+
+\bibitem{Vie95}
+E.~Viehweg, \emph{Quasi-Projective Moduli for Polarized Manifolds}, Ergebnisse der Mathematik und ihrer Grenzgebiete~(3), vol.~30, Springer, Berlin, 1995.
+
+\bibitem{VZ02}
+E.~Viehweg and K.~Zuo, \emph{Base spaces of non-isotrivial families of smooth minimal models}, in \emph{Complex Geometry (G\"ottingen, 2000)}, Springer, Berlin, 2002, pp.~279--328; \url{https://doi.org/10.1007/978-3-642-56202-0_16}
+
+\bibitem{Voi03}
+C.~Voisin, \emph{Hodge Theory and Complex Algebraic Geometry II}, Cambridge Studies in Advanced Mathematics, vol.~77, Cambridge University Press, Cambridge, 2003.
+
+\bibitem{WW23}
+C.~Wei and L.~Wu, \emph{Hyperbolicity for log smooth families with maximal variation}, Int.\ Math.\ Res.\ Not.\ IMRN (2023), no.~1, 708--743; \url{https://doi.org/10.1093/imrn/rnab280}
+
+\bibitem{WP26}
+P.~Wu and Q.~Peng, \emph{High-Dimensional Orbifold Campana--Vojta Inequalities, Strong Orbifold Bombieri--Lang, and Exact Computability of the Intrinsic Exceptional Locus}, preprint (2026); \\ \url{https://doi.org/10.5281/zenodo.25154105}
+
+\bibitem{Zuo00}
+K.~Zuo, \emph{On the negativity of kernels of Kodaira--Spencer maps on Hodge bundles and applications}, Asian J.\ Math.\ \textbf{4} (2000), no.~1, 279--302; \url{https://doi.org/10.4310/AJM.2000.v4.n1.a17}
+
+\end{thebibliography}
+
+\end{document}
