@@ -68,22 +68,34 @@
 \subjclass[2020]{Primary 11G35, 14D23; Secondary 14G05, 14J10, 14J32, 14J29, 32G20}
 \keywords{Shafarevich conjecture, canonically polarized varieties, Calabi--Yau manifolds, complete intersections, Deligne--Mumford stacks, truncated Vojta inequality, Viehweg hyperbolicity}
 
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
-\vspace{-1.2\baselineskip}
-\footnotesize First version: December 13, 2026. This version: December 15, 2026.
+\vspace{-1.6\baselineskip}
+\footnotesize \href{https://doi.org/10.5281/zenodo.25236988}{December 13, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/PAWIO.SDFIN}{mathpreprints.org/PAWIO.SDFIN}
 \end{center}
-\vspace{0.5\baselineskip}
+\vspace{0.1\baselineskip}
 
 \begin{abstract}
-We prove the arithmetic General Shafarevich Conjecture over every finitely generated characteristic-zero integral domain across four general classes: smooth canonically polarized models of fixed Hilbert polynomial (or bounded canonical volume), smooth polarized good minimal models of fixed Hilbert polynomial with discrete Picard scheme and no infinitesimal automorphisms (including all strict Calabi--Yau and hyperk\"ahler manifolds), every smooth non-quadric complete intersection, and arbitrary separated finite-type algebraic stacks with Deligne--Mumford generic fiber and quasi-projective coarse moduli space carrying a polarized integral variation of Hodge structures with quasi-finite period map. Over bounded-degree number fields we establish linear-in-discriminant moduli height bounds, while an explicit plane-cubic family shows that normality and unramified automorphisms cannot both be omitted. Four main ingredients bypass the open Uniformizability Conjecture: stacky truncated Vojta, generic-inertia-free Viehweg hyperbolicity, single-curve persistence, and mixed-characteristic uniform embeddings. To the extent permitted by Lean~4 (Mathlib), selected algebraic, arithmetic, and conditional steps of these results are formalized in Lean~4.\footnotemark
+We prove the arithmetic General Shafarevich Conjecture over every finitely generated characteristic-zero integral domain across four general classes: smooth canonically polarized models of fixed Hilbert polynomial (or bounded canonical volume), smooth polarized good minimal models of fixed Hilbert polynomial with discrete Picard scheme and no infinitesimal automorphisms (including all strict Calabi--Yau and hyperk\"ahler manifolds), every smooth non-quadric complete intersection, and arbitrary separated finite-type algebraic stacks with Deligne--Mumford generic fiber and quasi-projective coarse moduli space carrying a polarized integral variation of Hodge structures with quasi-finite period map. Over bounded-degree number fields we establish linear-in-discriminant moduli height bounds, while an explicit plane-cubic family shows that normality and unramified automorphisms cannot both be omitted. Four main ingredients bypass the open Uniformizability Conjecture: stacky truncated Vojta, generic-inertia-free Viehweg hyperbolicity, single-curve persistence, and mixed-characteristic uniform embeddings.\footnotemark[2]
 \end{abstract}
 
+
+{\renewcommand{\footnotesize}{\fontsize{6.3}{7.2}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_general-shafarevich-conjecture/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-15, 12:10 UTC} --- v1.08: \href{https://doi.org/10.5281/zenodo.25236988}{doi:10.5281/zenodo.25236988} (latest \href{https://doi.org/10.5281/zenodo.25236987}{25236987}) $\cdot$ \href{https://github.com/david44hello/paper_general-shafarevich-conjecture/tree/v1.08}{GitHub v1.08} $\cdot$ \href{https://hexagonmath.org/2612.02366}{Hexagon 2612.02366}
+\item \textbf{2026-12-23, 09:55 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25560391}{doi:10.5281/zenodo.25560391} $\cdot$ \href{https://github.com/david44hello/paper_general-shafarevich-conjecture/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_general-shafarevich-conjecture/tree/v1.08/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 6 of 10 checked statements are proved unconditionally (the non-normal plane-cubic counterexample algebra of~Theorem~1.5, the Newton power-sum and maximal-root engine of~Section~5.1, polynomial cross-product interpolation and abstract persistence induction of~Section~5.2, the Macaulay--Griffiths degree window, Artinian Gorenstein injectivity, and complete-intersection classification of~Lemma~6.1 and~Section~6.2, the truncated counting and wild-ramification inequalities of~Sections~3 and~4.2, and the Picard-twist, countability, and blowup-termination lemmas of~Section~1, Lemma~4.2, and~Proposition~5.3), and 4 (Theorems~1.1--1.4 and~Proposition~5.3) are proved from four typed moduli-stack and mechanism interfaces encoding cited results of Hacon--McKernan--Xu, Matsusaka--Mumford, Javanpeykar--Loughran, Benoist, Bakker--Brunebarbe--Tsimerman, OpenAI's Vojta theorem, Campana--Paun and Chen--Zuo hyperbolicity, and BCHM/ALT stratification together with unformalized own geometric steps of~Sections~3--6, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The unconditional geometric statements of~Theorems~1.1--1.5, Lemma~6.1, and~Proposition~5.3 and the construction of the moduli-stack, hyperbolicity, and stratification interfaces are not formalized as stated.}
+}
+\setcounter{footnote}{2}
+
 \section{Introduction}\label{sec:intro}
-\footnotetext{Lean~4 (v4.35.0, Mathlib) formalizes selected steps of the proofs, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Six unconditional results verify algebraic, arithmetic, and combinatorial arguments, including the plane-cubic calculations of Theorem~1.5 and the degree and graded-algebra argument used in Lemma~6.1. Four further results verify how scoped finiteness, height-aggregation, and uniformity conclusions in Theorems~1.1--1.4 and Proposition~5.3 follow from explicit typed hypotheses; the geometric constructions remain in the paper. Lean source (released simultaneously with this preprint): \url{https://github.com/david44hello/paper_general-shafarevich-conjecture}}
+
 
 At the 1962 International Congress of Mathematicians in Stockholm \cite{Sha63}, Igor Shafarevich proposed his arithmetic good-reduction finiteness conjecture. For any number field $K$, any finite set of places $S$ of $K$, and any genus $g \ge 2$, it predicts only finitely many $K$-isomorphism classes of smooth projective curves of genus $g$ over $K$ with good reduction outside $S$. (This arithmetic problem is distinct from the topological Shafarevich conjecture on holomorphic convexity of universal covers.) Faltings proved both the curve conjecture and its analogue for polarized abelian varieties in 1983 \cite{Fal83}. Subsequent work via specialization and Arakelov theory extended these theorems to arbitrary finitely generated characteristic-zero subrings.
 
@@ -1240,7 +1252,7 @@ Because $h_H \ge 0$, taking the minimum of $c_{X^\circ}$ and the maximum of $C_{
 
 \section*{Acknowledgments}
 
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{99}
 
